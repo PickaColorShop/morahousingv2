@@ -1,0 +1,31 @@
+{
+  "name": "mora-housing-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bilingual (EN/ES) website for Mora Housing Management, Inc.",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "fetch:images": "node scripts/fetch-images.mjs",
+    "predev": "node scripts/fetch-images.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/fetch-images.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/outfit": "5.3.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "5.18.2",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.3"
+  }
+}
