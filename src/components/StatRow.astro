@@ -1,0 +1,14 @@
+---
+interface Props { items: { value: string; suffix?: string; label: string; pending?: boolean }[]; class?: string }
+const { items, class: cls = '' } = Astro.props;
+---
+<dl class:list={['grid grid-cols-2 gap-y-8 lg:grid-cols-4', cls]}>
+  {items.map((s, i) => (
+    <div class:list={['flex flex-col-reverse justify-end gap-2 px-4 sm:px-6', i % 2 === 1 && 'border-l border-stone-200', i > 0 && 'lg:border-l lg:border-stone-200', i === 0 && 'lg:pl-0']}>
+      <dt class="text-body-sm text-stone-600">{s.label}</dt>
+      <dd class:list={['font-display text-stat font-medium tracking-[-0.03em] tabular-nums', s.pending ? 'text-stone-500' : 'text-ink']}>
+        {s.value}{s.suffix && <span class="text-gold-600">{s.suffix}</span>}
+      </dd>
+    </div>
+  ))}
+</dl>

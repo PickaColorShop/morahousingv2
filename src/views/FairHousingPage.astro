@@ -1,0 +1,38 @@
+---
+import LegalLayout from './LegalLayout.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { company } from '@/data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+const HUD_REPORT = 'https://www.hud.gov/reporthousingdiscrimination';
+---
+{lang === 'en' ? (
+<LegalLayout lang="en" routeKey="fairHousing" crumbName={u.nav.fairHousing} title="Fair Housing & Accessibility Statement" description="Mora Housing’s commitment to equal housing opportunity, reasonable accommodations and website accessibility." eyebrow="Fair housing" h1="Equal opportunity," h1Muted="for every household." lead="Our commitment to Fair Housing, reasonable accommodations and an accessible website." updated="Last updated: December 1, 2026">
+  <h2>Equal housing opportunity</h2>
+  <p>{company.legalName} is pledged to the letter and spirit of U.S. policy for the achievement of equal housing opportunity. We are fully committed to compliance with local, state and federal Fair Housing laws. We do not discriminate on the basis of race, color, religion, sex, disability, familial status or national origin, or any other characteristic protected by applicable law.</p>
+  <h2>Reasonable accommodations and modifications</h2>
+  <p>Persons with disabilities may request a <strong>reasonable accommodation</strong> — a change in a rule, policy, practice or service — or a <strong>reasonable modification</strong> — a physical change to a unit or common area — when it is necessary to have an equal opportunity to use and enjoy their home.</p>
+  <p>To make a request, contact the management office of your property, call us at {company.phone}, or use the form on our <a href={`${path('residents', 'en')}#ask`}>Residents page</a>. You may make a request at any time, orally or in writing.</p>
+  <h2>Reporting discrimination</h2>
+  <p>If you believe you have experienced housing discrimination, you may contact us, and you also have the right to <a href={HUD_REPORT} target="_blank" rel="noopener">report it to the U.S. Department of Housing and Urban Development (HUD)</a> online or by calling <strong>1-800-669-9777</strong>.</p>
+  <h2>Website accessibility</h2>
+  <p>We want everyone to be able to use morahousing.com. The Site is designed to meet the <strong>Web Content Accessibility Guidelines (WCAG) 2.2, Level AA</strong>, including sufficient color contrast, keyboard navigation, visible focus, descriptive alternative text and clear form labels, in English and Spanish.</p>
+  <p>If you have trouble accessing any content, or need information in another format, please contact us at <a href={`mailto:${company.email}`}>{company.email}</a> or {company.phone} and we will help.</p>
+</LegalLayout>
+) : (
+<LegalLayout lang="es" routeKey="fairHousing" crumbName={u.nav.fairHousing} title="Declaración de vivienda justa y accesibilidad" description="El compromiso de Mora Housing con la igualdad de oportunidades en la vivienda, los acomodos razonables y la accesibilidad del sitio web." eyebrow="Vivienda justa" h1="Igualdad de oportunidades" h1Muted="para cada hogar." lead="Nuestro compromiso con la Vivienda Justa, los acomodos razonables y un sitio web accesible." updated="Última actualización: 1 de diciembre de 2026">
+  <h2>Igualdad de oportunidades en la vivienda</h2>
+  <p>{company.legalName} está comprometida con la letra y el espíritu de la política de los Estados Unidos para lograr la igualdad de oportunidades en la vivienda, y con el cumplimiento total de las leyes de Vivienda Justa locales, estatales y federales. No discriminamos por raza, color, religión, sexo, discapacidad, estado familiar u origen nacional, ni por ninguna otra característica protegida por la ley aplicable.</p>
+  <h2>Acomodos y modificaciones razonables</h2>
+  <p>Las personas con discapacidad pueden solicitar un <strong>acomodo razonable</strong> —un cambio en una regla, política, práctica o servicio— o una <strong>modificación razonable</strong> —un cambio físico en la unidad o en las áreas comunes— cuando sea necesario para tener igual oportunidad de usar y disfrutar su hogar.</p>
+  <p>Para hacer una solicitud, comunícate con la oficina de administración de tu propiedad, llámanos al {company.phone} o usa el formulario de nuestra <a href={`${path('residents', 'es')}#ask`}>página de Residentes</a>. Puedes hacer la solicitud en cualquier momento, de forma verbal o escrita.</p>
+  <h2>Cómo reportar discrimen</h2>
+  <p>Si crees que has sufrido discrimen en la vivienda, puedes comunicarte con nosotros y también tienes derecho a <a href={HUD_REPORT} target="_blank" rel="noopener">reportarlo al Departamento de la Vivienda y Desarrollo Urbano de EE. UU. (HUD)</a> en línea (formulario disponible en español) o llamando al <strong>1-800-669-9777</strong>.</p>
+  <h2>Accesibilidad del sitio web</h2>
+  <p>Queremos que todas las personas puedan usar morahousing.com. El Sitio está diseñado para cumplir las <strong>Pautas de Accesibilidad para el Contenido Web (WCAG) 2.2, nivel AA</strong>, incluido el contraste de color suficiente, la navegación con teclado, el foco visible, textos alternativos descriptivos y etiquetas claras en los formularios, en inglés y español.</p>
+  <p>Si tienes dificultad para acceder a algún contenido o necesitas información en otro formato, escríbenos a <a href={`mailto:${company.email}`}>{company.email}</a> o llama al {company.phone} y te ayudaremos.</p>
+</LegalLayout>
+)}

@@ -1,0 +1,176 @@
+---
+import '@fontsource-variable/outfit/wght.css';
+import '@fontsource-variable/inter/wght.css';
+import '@/styles/global.css';
+import outfitLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
+import type { Lang, RouteKey } from '@/i18n/routes';
+import { routes, path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { company } from '@/data/site';
+import Nav from '@/components/Nav.astro';
+import Footer from '@/components/Footer.astro';
+
+export interface Crumb { name: string; href: string }
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  routeKey?: RouteKey;
+  /** Explicit alternates for pages outside the route map (articles). */
+  alternates?: Record<Lang, string>;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: Crumb[];
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const { lang, title, description, routeKey, ogImage, ogType = 'website', breadcrumbs = [], jsonLd = [], noindex = false } = Astro.props;
+const site = Astro.site!;
+const alternates: Record<Lang, string> = Astro.props.alternates ?? (routeKey ? routes[routeKey] : { en: '/', es: '/es/' });
+const canonical = new URL(alternates[lang], site).href;
+const abs = (p: string) => new URL(p, site).href;
+const fullTitle = routeKey === 'home' ? title : `${title} | Mora Housing`;
+const og = abs(ogImage ?? `/og/og-${lang}.png`);
+const t = ui[lang];
+
+const orgId = `${company.url}/#organization`;
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': ['Organization', 'ProfessionalService'],
+  '@id': orgId,
+  name: company.legalName,
+  alternateName: company.shortName,
+  url: `${company.url}/`,
+  logo: abs('/brand/mora_housing_logo.png'),
+  image: abs(`/og/og-${lang}.png`),
+  description: lang === 'en'
+    ? 'Full-service property management company specialized in affordable housing in Puerto Rico, with expertise in LIHTC and HUD programs.'
+    : 'Compañía de administración de propiedades de servicio completo especializada en vivienda asequible en Puerto Rico, con experiencia en LIHTC y programas de HUD.',
+  email: company.email,
+  telephone: company.phoneE164,
+  faxNumber: '+17877938092',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: company.address.street,
+    addressLocality: company.address.city,
+    addressRegion: company.address.region,
+    postalCode: company.address.postalCode,
+    addressCountry: company.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: company.geo.lat, longitude: company.geo.lng },
+  areaServed: { '@type': 'AdministrativeArea', name: 'Puerto Rico' },
+  knowsLanguage: ['en', 'es'],
+  knowsAbout: ['Property management', 'Affordable housing', 'Low Income Housing Tax Credit (LIHTC)', 'HUD multifamily programs', 'Fair Housing compliance', 'Construction management'],
+  memberOf: [
+    { '@type': 'Organization', name: 'National Affordable Housing Management Association', url: 'https://www.nahma.org/' },
+    { '@type': 'Organization', name: 'Southeastern Affordable Housing Management Association', url: 'https://www.sahma.org/' },
+    { '@type': 'Organization', name: 'National Leased Housing Association', url: 'https://www.hudnlha.com/' },
+    { '@type': 'Organization', name: 'National Center for Housing Management', url: 'https://www.nchm.org/' },
+  ],
+  ...(company.sameAs.length ? { sameAs: company.sameAs } : {}),
+  ...(company.openingHoursSpec ? { openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: company.openingHoursSpec.days, opens: company.openingHoursSpec.opens, closes: company.openingHoursSpec.closes } } : {}),
+};
+const website = {
+  '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${company.url}/#website`,
+  url: `${company.url}/`, name: 'Mora Housing', inLanguage: ['en', 'es'], publisher: { '@id': orgId },
+};
+const crumbLd = breadcrumbs.length ? {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [{ name: t.breadcrumbHome, href: path('home', lang) }, ...breadcrumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.href) })),
+} : null;
+const schemas = [organization, ...(routeKey === 'home' ? [website] : []), ...(crumbLd ? [crumbLd] : []), ...jsonLd];
+---
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="alternate" hreflang="en" href={abs(alternates.en)} />}
+    {!noindex && <link rel="alternate" hreflang="es" href={abs(alternates.es)} />}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />}
+    <script is:inline>
+      // Progressive enhancement flag + remembered language. Only redirects on entry (not on in-site navigation),
+      // so crawlers (no localStorage) always get the URL they requested.
+      document.documentElement.classList.add('js');
+      try {
+        var pref = localStorage.getItem('mh-lang');
+        var cur = document.documentElement.lang;
+        var fromSite = document.referrer && new URL(document.referrer).origin === location.origin;
+        var alt = pref && document.querySelector('link[rel="alternate"][hreflang="' + pref + '"]');
+        if (pref && pref !== cur && alt && !fromSite) location.replace(new URL(alt.href).pathname + location.search + location.hash);
+      } catch (e) {}
+    </script>
+    <link rel="preload" href={outfitLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#21304B" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Mora Housing" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={lang === 'en' ? 'Mora Housing — Affordable housing, managed with precision.' : 'Mora Housing — Vivienda asequible, administrada con precisión.'} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_PR'} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'es_PR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-pill focus:bg-navy-900 focus:px-5 focus:py-3 focus:text-white">{t.skip}</a>
+
+    <div id="lang-suggest" hidden role="region" aria-label={t.langLabel} lang={lang === 'en' ? 'es' : 'en'}
+      class="fixed inset-x-3 bottom-3 z-[55] mx-auto flex max-w-md items-center gap-3 rounded-lg bg-navy-950 py-3 pr-2 pl-5 text-body-sm text-white shadow-lg sm:inset-x-auto sm:left-4 sm:mx-0">
+      <p class="flex-1">{t.langSuggest.text} <a href={lang === 'en' ? alternates.es : alternates.en} data-set-lang={lang === 'en' ? 'es' : 'en'} class="font-semibold whitespace-nowrap text-gold-200 underline underline-offset-4">{t.langSuggest.action}</a></p>
+      <button type="button" data-lang-dismiss class="grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/10" aria-label={t.langSuggest.dismiss}>✕</button>
+    </div>
+
+    <Nav lang={lang} current={routeKey} alternates={alternates} />
+    <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
+      <slot />
+    </main>
+    <Footer lang={lang} alternates={alternates} />
+
+    <script>
+      // Language preference: remember explicit choices made with the EN | ES toggle.
+      document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) =>
+        a.addEventListener('click', () => { try { localStorage.setItem('mh-lang', a.dataset.setLang!); } catch {} }),
+      );
+      // Suggest the other language once, based on the browser language, when no choice was saved yet.
+      const banner = document.getElementById('lang-suggest');
+      try {
+        const cur = document.documentElement.lang;
+        const saved = localStorage.getItem('mh-lang');
+        const prefersEs = navigator.languages?.some((l) => l.toLowerCase().startsWith('es'));
+        const prefersEnOnly = navigator.languages?.length && !prefersEs;
+        if (!saved && banner && ((cur === 'en' && prefersEs) || (cur === 'es' && prefersEnOnly))) {
+          banner.hidden = false;
+          banner.querySelector('[data-lang-dismiss]')?.addEventListener('click', () => {
+            localStorage.setItem('mh-lang', cur); banner.hidden = true;
+          });
+        }
+      } catch {}
+
+      // Scroll reveal (respects prefers-reduced-motion via CSS).
+      const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io?.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }) : null;
+      document.querySelectorAll('[data-reveal]').forEach((el) => (io ? io.observe(el) : el.classList.add('is-in')));
+    </script>
+  </body>
+</html>

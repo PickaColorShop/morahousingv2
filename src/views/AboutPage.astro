@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import FeatureCard from '@/components/FeatureCard.astro';
+import StatRow from '@/components/StatRow.astro';
+import CTABand from '@/components/CTABand.astro';
+import Button from '@/components/Button.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { team, propertyTypes } from '@/data/site';
+import photo from '@/assets/photos/residential-palms.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+const c = {
+  en: {
+    title: 'About Us — 25+ Years Managing Affordable Housing in Puerto Rico',
+    description: 'Mora Housing Management, Inc. is a full-service property management company specialized in affordable housing in Puerto Rico, with expertise in LIHTC and HUD programs.',
+    eyebrow: 'About us', h1: 'Twenty-five years of', h1Muted: 'affordable housing, well managed.',
+    lead: 'Mora Housing Management, Inc. is a full-service property management company specialized in the highly regulated world of affordable housing in Puerto Rico.',
+    storyEyebrow: 'Our story', storyTitle: 'Built on compliance,', storyMuted: 'trusted for continuity.',
+    story: [
+      'For more than 25 years, Mora Housing has managed properties across Puerto Rico — from conventional and subsidized multifamily communities to office, retail and other commercial properties.',
+      'Our team of experienced professionals understands the complexities of affordable housing. We work across Low Income Housing Tax Credits and the full range of HUD programs, and we are fully committed to compliance with local, state and federal Fair Housing laws.',
+      'That experience has made us a partner of choice for private owners and for government: we serve as a management agent for public housing developments of the Puerto Rico Public Housing Administration, and we provide construction management for the Puerto Rico Department of Housing under its CDBG-DR/MIT programs.',
+    ],
+    photoAlt: 'White stepped apartment buildings with palm trees in front',
+    missionEyebrow: 'Mission & values',
+    missionTitle: 'Our mission:', missionMuted: 'well-run homes that stay in good standing.',
+    mission: 'To protect the value of every property we manage and the quality of life of the families who call it home, through professional operations and rigorous compliance.', // TODO(client): validate mission statement
+    values: [
+      { icon: 'compliance', title: 'Integrity', text: 'We do things by the book — the regulations, the contracts and our word.' },
+      { icon: 'scale', title: 'Fairness', text: 'Equal housing opportunity is not a slogan for us; it guides every decision.' },
+      { icon: 'accounting', title: 'Transparency', text: 'Auditable records and clear reporting, so owners and agencies always know where things stand.' },
+      { icon: 'home', title: 'Care', text: 'Behind every unit there is a family. We manage with that in mind.' },
+    ],
+    stats: [
+      { value: '25', suffix: '+', label: 'Years of experience' },
+      { value: '7', label: 'Integrated service areas' },
+      { value: '6', label: 'National affiliations & certifications' },
+      { value: '[N]', label: 'Properties managed', pending: true }, // TODO(client)
+    ],
+    teamEyebrow: 'Leadership', teamTitle: 'The people', teamMuted: 'behind the work.',
+    teamNote: 'Team profiles coming soon.',
+    trustEyebrow: 'Why trust us', trustTitle: 'Reasons owners and agencies', trustMuted: 'choose Mora.',
+    trust: [
+      { title: 'Specialists in affordable housing', text: 'LIHTC and HUD programs are our everyday work, not a side line.' },
+      { title: 'Government-trusted', text: 'Management agent for PRPHA public housing and construction manager for PRDOH recovery programs.' },
+      { title: 'Nationally affiliated', text: 'Members of the leading affordable housing management associations, and a Lead-Safe EPA Certified Firm.' },
+      { title: 'Everything under one roof', text: 'Operations, accounting, maintenance, contracts, staffing, compliance and development.' },
+    ],
+    typesTitle: 'We manage',
+    ctaTitle: 'Let’s talk about', ctaMuted: 'your property.', ctaText: 'Tell us what you need. We’ll prepare a management proposal tailored to your property and its programs.',
+  },
+  es: {
+    title: 'Nosotros — Más de 25 años administrando vivienda asequible en Puerto Rico',
+    description: 'Mora Housing Management, Inc. es una compañía de administración de propiedades de servicio completo especializada en vivienda asequible en Puerto Rico, con experiencia en LIHTC y programas de HUD.',
+    eyebrow: 'Nosotros', h1: 'Veinticinco años de', h1Muted: 'vivienda asequible bien administrada.',
+    lead: 'Mora Housing Management, Inc. es una compañía de administración de propiedades de servicio completo, especializada en el mundo altamente reglamentado de la vivienda asequible en Puerto Rico.',
+    storyEyebrow: 'Nuestra historia', storyTitle: 'Fundada en el cumplimiento,', storyMuted: 'elegida por su continuidad.',
+    story: [
+      'Por más de 25 años, Mora Housing ha administrado propiedades en todo Puerto Rico: desde comunidades multifamiliares convencionales y subsidiadas hasta oficinas, comercios y otras propiedades comerciales.',
+      'Nuestro equipo de profesionales con experiencia entiende las complejidades de la vivienda asequible. Trabajamos con Créditos Contributivos para Vivienda de Bajos Ingresos (LIHTC) y toda la gama de programas de HUD, y estamos totalmente comprometidos con el cumplimiento de las leyes de Vivienda Justa locales, estatales y federales.',
+      'Esa experiencia nos ha convertido en socio de dueños privados y del gobierno: somos agente administrador de residenciales públicos de la Administración de Vivienda Pública y ofrecemos gerencia de construcción al Departamento de la Vivienda bajo sus programas CDBG-DR/MIT.',
+    ],
+    photoAlt: 'Edificios de apartamentos blancos escalonados con palmas al frente',
+    missionEyebrow: 'Misión y valores',
+    missionTitle: 'Nuestra misión:', missionMuted: 'hogares bien administrados y siempre en regla.',
+    mission: 'Proteger el valor de cada propiedad que administramos y la calidad de vida de las familias que la llaman hogar, mediante una operación profesional y un cumplimiento riguroso.',
+    values: [
+      { icon: 'compliance', title: 'Integridad', text: 'Hacemos las cosas como deben hacerse: según la reglamentación, los contratos y nuestra palabra.' },
+      { icon: 'scale', title: 'Equidad', text: 'La igualdad de oportunidades en la vivienda no es un lema: guía cada decisión.' },
+      { icon: 'accounting', title: 'Transparencia', text: 'Récords auditables e informes claros para que dueños y agencias siempre sepan dónde están.' },
+      { icon: 'home', title: 'Cuidado', text: 'Detrás de cada unidad hay una familia. Administramos pensando en ella.' },
+    ],
+    stats: [
+      { value: '25', suffix: '+', label: 'Años de experiencia' },
+      { value: '7', label: 'Áreas de servicio integradas' },
+      { value: '6', label: 'Afiliaciones y certificaciones nacionales' },
+      { value: '[N]', label: 'Propiedades administradas', pending: true },
+    ],
+    teamEyebrow: 'Liderazgo', teamTitle: 'Las personas', teamMuted: 'detrás del trabajo.',
+    teamNote: 'Perfiles del equipo próximamente.',
+    trustEyebrow: 'Por qué confiar', trustTitle: 'Razones por las que dueños y agencias', trustMuted: 'eligen a Mora.',
+    trust: [
+      { title: 'Especialistas en vivienda asequible', text: 'Los programas LIHTC y de HUD son nuestro trabajo diario, no un servicio adicional.' },
+      { title: 'De confianza para el gobierno', text: 'Agente administrador de residenciales de la AVP y gerente de construcción en programas de recuperación del Departamento de la Vivienda.' },
+      { title: 'Con afiliaciones nacionales', text: 'Miembros de las principales asociaciones de administración de vivienda asequible y firma certificada Lead-Safe de la EPA.' },
+      { title: 'Todo bajo un mismo techo', text: 'Operaciones, contabilidad, mantenimiento, contratos, personal, cumplimiento y desarrollo.' },
+    ],
+    typesTitle: 'Administramos',
+    ctaTitle: 'Hablemos de', ctaMuted: 'tu propiedad.', ctaText: 'Cuéntanos qué necesitas. Prepararemos una propuesta de administración a la medida de tu propiedad y sus programas.',
+  },
+}[lang];
+const crumbs = [{ name: u.nav.about, href: path('about', lang) }];
+---
+<BaseLayout lang={lang} routeKey="about" title={c.title} description={c.description} breadcrumbs={crumbs}>
+  <PageHero lang={lang} eyebrow={c.eyebrow} title={c.h1} muted={c.h1Muted} lead={c.lead} crumbs={crumbs} />
+
+  <section class="container-site section-y" aria-labelledby="story-title">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-6">
+        <SectionHeading id="story-title" eyebrow={c.storyEyebrow} title={c.storyTitle} muted={c.storyMuted} />
+        <div class="mt-8 space-y-5 text-body text-stone-700">{c.story.map((p) => <p>{p}</p>)}</div>
+        <div class="mt-8">
+          <p class="text-caption font-semibold tracking-[0.12em] text-stone-600 uppercase">{c.typesTitle}</p>
+          <ul class="mt-3 flex flex-wrap gap-2">{propertyTypes[lang].map((p) => <li class="rounded-pill bg-white px-4 py-2 text-sm font-medium text-ink ring-1 ring-stone-200">{p}</li>)}</ul>
+        </div>
+      </div>
+      <div class="lg:col-span-6">
+        <Image src={photo} alt={c.photoAlt} widths={[560, 840, 1120]} sizes="(min-width:1024px) 50vw, 100vw" class="aspect-[4/5] w-full rounded-lg object-cover lg:sticky lg:top-32" />
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white section-y" aria-labelledby="mission-title">
+    <div class="container-site">
+      <SectionHeading id="mission-title" align="split" eyebrow={c.missionEyebrow} title={c.missionTitle} muted={c.missionMuted} lead={c.mission} />
+      <div class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {c.values.map((v, i) => <FeatureCard icon={v.icon as any} title={v.title} text={v.text} accent={i === 1} style={`--reveal-i:${i}`} />)}
+      </div>
+      <div class="mt-16 border-t border-stone-200 pt-12"><StatRow items={c.stats} /></div>
+    </div>
+  </section>
+
+  <section class="container-site section-y" aria-labelledby="team-title">
+    <SectionHeading id="team-title" eyebrow={c.teamEyebrow} title={c.teamTitle} muted={c.teamMuted} />
+    <!-- TODO(client): replace placeholders in src/data/site.ts → team -->
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {team.map((m) => (
+        <li class:list={['rounded-lg bg-white p-6 ring-1', m.placeholder ? 'ring-stone-300 [outline:1px_dashed_var(--color-stone-300)] outline-offset-[-1px] ring-0' : 'ring-stone-200']} data-reveal>
+          <div class="grid aspect-[4/3] place-items-center rounded-md bg-stone-100 text-caption font-medium text-stone-600">{m.placeholder ? c.teamNote : ''}</div>
+          <p class="mt-5 font-display text-heading-sm font-semibold text-ink">{m.name}</p>
+          <p class="text-sm font-medium text-gold-700">{m.title[lang]}</p>
+          <p class="mt-3 text-body-sm text-stone-600">{m.bio[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="px-3 sm:px-4" aria-labelledby="trust-title">
+    <div class="rounded-xl bg-navy-900 py-20 text-white sm:py-24">
+      <div class="container-site">
+        <SectionHeading id="trust-title" inverse align="split" eyebrow={c.trustEyebrow} title={c.trustTitle} muted={c.trustMuted} />
+        <ul class="mt-12 grid gap-px overflow-hidden rounded-lg bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          {c.trust.map((r, i) => (
+            <li class="bg-navy-900 p-7" data-reveal style={`--reveal-i:${i}`}>
+              <span class="font-display text-[2rem] leading-none text-gold-200">0{i + 1}</span>
+              <h3 class="mt-5 font-display text-heading-sm font-semibold">{r.title}</h3>
+              <p class="mt-3 text-body-sm text-stone-300">{r.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-10"><Button href={path('certifications', lang)} variant="ghost-inverse">{u.nav.certifications}</Button></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pt-20 sm:pt-28"></div>
+  <CTABand lang={lang} title={c.ctaTitle} muted={c.ctaMuted} text={c.ctaText} />
+</BaseLayout>

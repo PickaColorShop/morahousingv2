@@ -1,0 +1,31 @@
+---
+import type { Lang } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+interface Props { lang: Lang; alternates: Record<Lang, string>; variant?: 'compact' | 'long'; class?: string }
+const { lang, alternates, variant = 'compact', class: cls = '' } = Astro.props;
+const items: { code: Lang; short: string; long: string }[] = [
+  { code: 'en', short: 'EN', long: 'English' },
+  { code: 'es', short: 'ES', long: 'Español' },
+];
+const inverse = variant === 'long';
+---
+<nav aria-label={ui[lang].langLabel} class:list={['inline-flex rounded-pill p-1', inverse ? 'bg-white/10 ring-1 ring-white/15' : 'bg-stone-50 ring-1 ring-stone-200', cls]}>
+  {items.map((it) => (
+    <a
+      href={alternates[it.code]}
+      hreflang={it.code}
+      lang={it.code}
+      data-set-lang={it.code}
+      aria-current={it.code === lang ? 'true' : undefined}
+      class:list={[
+        'grid h-9 min-w-11 place-items-center rounded-pill px-3 text-[0.8rem] font-semibold transition-colors duration-150',
+        variant === 'compact' && 'tracking-[0.06em]',
+        it.code === lang
+          ? inverse ? 'bg-white text-navy-900' : 'bg-navy-900 text-white'
+          : inverse ? 'text-stone-300 hover:text-white' : 'text-stone-600 hover:text-ink',
+      ]}
+    >
+      {variant === 'compact' ? <><span aria-hidden="true">{it.short}</span><span class="sr-only">{it.long}</span></> : it.long}
+    </a>
+  ))}
+</nav>

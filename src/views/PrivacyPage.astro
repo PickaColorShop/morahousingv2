@@ -1,0 +1,72 @@
+---
+import LegalLayout from './LegalLayout.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { company } from '@/data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+// TODO(client): have counsel review this policy before launch, and update it if analytics or cookies are added.
+---
+{lang === 'en' ? (
+<LegalLayout lang="en" routeKey="privacy" crumbName={u.nav.privacy} title="Privacy Policy" description="How Mora Housing Management, Inc. collects, uses and protects information submitted through morahousing.com." eyebrow="Legal" h1="Privacy" h1Muted="policy." updated="Last updated: December 1, 2026">
+  <p>This Privacy Policy explains how {company.legalName} (“Mora Housing”, “we”, “us”) handles information collected through <strong>morahousing.com</strong> (the “Site”).</p>
+  <h2>Information we collect</h2>
+  <ul>
+    <li><strong>Information you send us.</strong> When you use a contact form, we receive the information you enter, such as your name, email, phone number, organization, property details and your message.</li>
+    <li><strong>Technical information.</strong> Our hosting provider may automatically process basic technical data (such as IP address, browser type and pages requested) to deliver and secure the Site.</li>
+    <li><strong>Language preference.</strong> If you choose a language with the EN | ES selector, your browser stores that choice locally (localStorage) so the Site opens in that language next time. This value never leaves your device.</li>
+  </ul>
+  <p>Please <strong>do not</strong> submit Social Security numbers, bank or credit card details, medical information or other sensitive personal information through the Site.</p>
+  <h2>How we use information</h2>
+  <ul>
+    <li>To respond to your inquiry and provide the information or services you request.</li>
+    <li>To prepare management proposals and communicate with property owners, agencies, residents and applicants.</li>
+    <li>To operate, secure and improve the Site.</li>
+  </ul>
+  <p>We do not sell your personal information.</p>
+  <h2>Service providers</h2>
+  <p>We use trusted providers to run the Site: our hosting provider (Vercel) and our form-delivery provider (Web3Forms), which forwards form submissions to our email. These providers process information only to deliver their services to us. If you choose to load the interactive map on our Contact page, Google Maps will receive your request under Google’s own privacy policy.</p>
+  <h2>Retention and security</h2>
+  <p>We keep inquiries only as long as needed to respond and for legitimate business or legal purposes, and we use reasonable safeguards to protect them. No method of transmission over the internet is completely secure.</p>
+  <h2>Your choices</h2>
+  <p>You may ask us to access, correct or delete the personal information you submitted by writing to <a href={`mailto:${company.email}`}>{company.email}</a> or calling {company.phone}.</p>
+  <h2>Children</h2>
+  <p>The Site is not directed to children under 13, and we do not knowingly collect their information.</p>
+  <h2>Changes</h2>
+  <p>We may update this policy. The date at the top shows when it was last revised.</p>
+  <h2>Contact</h2>
+  <p>{company.legalName}, {company.address.street}, {company.address.city}, {company.address.region} {company.address.postalCode} · {company.phone} · <a href={`mailto:${company.email}`}>{company.email}</a>. See also our <a href={path('fairHousing', 'en')}>Fair Housing & Accessibility</a> statement.</p>
+</LegalLayout>
+) : (
+<LegalLayout lang="es" routeKey="privacy" crumbName={u.nav.privacy} title="Política de privacidad" description="Cómo Mora Housing Management, Inc. recopila, usa y protege la información enviada mediante morahousing.com." eyebrow="Legal" h1="Política de" h1Muted="privacidad." updated="Última actualización: 1 de diciembre de 2026">
+  <p>Esta Política de privacidad explica cómo {company.legalName} (“Mora Housing”, “nosotros”) maneja la información recopilada mediante <strong>morahousing.com</strong> (el “Sitio”).</p>
+  <h2>Información que recopilamos</h2>
+  <ul>
+    <li><strong>Información que nos envías.</strong> Cuando usas un formulario de contacto, recibimos la información que escribes, como tu nombre, correo electrónico, teléfono, organización, detalles de la propiedad y tu mensaje.</li>
+    <li><strong>Información técnica.</strong> Nuestro proveedor de hospedaje puede procesar automáticamente datos técnicos básicos (como la dirección IP, el tipo de navegador y las páginas solicitadas) para ofrecer y proteger el Sitio.</li>
+    <li><strong>Preferencia de idioma.</strong> Si eliges un idioma con el selector EN | ES, tu navegador guarda esa elección localmente (localStorage) para abrir el Sitio en ese idioma la próxima vez. Ese valor nunca sale de tu dispositivo.</li>
+  </ul>
+  <p>Por favor, <strong>no</strong> envíes números de Seguro Social, datos bancarios o de tarjetas, información médica ni otra información personal sensible a través del Sitio.</p>
+  <h2>Cómo usamos la información</h2>
+  <ul>
+    <li>Para contestar tu consulta y ofrecer la información o los servicios que solicitas.</li>
+    <li>Para preparar propuestas de administración y comunicarnos con dueños, agencias, residentes y solicitantes.</li>
+    <li>Para operar, proteger y mejorar el Sitio.</li>
+  </ul>
+  <p>No vendemos tu información personal.</p>
+  <h2>Proveedores de servicios</h2>
+  <p>Usamos proveedores de confianza para operar el Sitio: nuestro proveedor de hospedaje (Vercel) y nuestro proveedor de envío de formularios (Web3Forms), que reenvía los formularios a nuestro correo. Estos proveedores procesan la información solo para prestarnos sus servicios. Si decides cargar el mapa interactivo en la página de Contacto, Google Maps recibirá tu solicitud bajo su propia política de privacidad.</p>
+  <h2>Conservación y seguridad</h2>
+  <p>Conservamos las consultas solo el tiempo necesario para contestarlas y para fines legítimos de negocio o legales, y usamos medidas razonables para protegerlas. Ningún método de transmisión por internet es completamente seguro.</p>
+  <h2>Tus opciones</h2>
+  <p>Puedes pedirnos acceder, corregir o eliminar la información personal que enviaste escribiendo a <a href={`mailto:${company.email}`}>{company.email}</a> o llamando al {company.phone}.</p>
+  <h2>Menores</h2>
+  <p>El Sitio no está dirigido a menores de 13 años y no recopilamos su información a sabiendas.</p>
+  <h2>Cambios</h2>
+  <p>Podemos actualizar esta política. La fecha al inicio indica su última revisión.</p>
+  <h2>Contacto</h2>
+  <p>{company.legalName}, {company.address.street}, {company.address.city}, {company.address.region} {company.address.postalCode} · {company.phone} · <a href={`mailto:${company.email}`}>{company.email}</a>. Consulta también nuestra declaración de <a href={path('fairHousing', 'es')}>Vivienda justa y accesibilidad</a>.</p>
+</LegalLayout>
+)}

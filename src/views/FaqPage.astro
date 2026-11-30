@@ -1,0 +1,88 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Accordion from '@/components/Accordion.astro';
+import CTABand from '@/components/CTABand.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+const res = path('residents', lang);
+const fh = path('fairHousing', lang);
+const c = {
+  en: {
+    title: 'Frequently Asked Questions — Property Management & Affordable Housing',
+    description: 'Answers for property owners, developers, agencies, residents and applicants about Mora Housing’s property management services and affordable housing in Puerto Rico.',
+    eyebrow: 'FAQ', h1: 'Questions,', h1Muted: 'answered.',
+    lead: 'Answers for owners and agencies, and for residents and applicants. Can’t find yours? Contact us.',
+    groups: [
+      { id: 'owners', title: 'For owners, developers & agencies', items: [
+        { q: 'What does a full-service property management company do?', a: 'We handle the complete operation of a property: operations and leasing, accounting, maintenance and construction management, contract administration, staffing, regulatory compliance and, for new projects, development support from financing to occupancy.' },
+        { q: 'What types of properties does Mora Housing manage?', a: 'Conventional multifamily housing, subsidized multifamily housing, office, retail and other commercial properties across Puerto Rico.' },
+        { q: 'Do you have experience with LIHTC and HUD programs?', a: 'Yes. Our expertise encompasses Low Income Housing Tax Credits and the full range of HUD programs.' },
+        { q: 'Do you work with public agencies?', a: 'Yes. We serve as a management agent for public housing developments of the Puerto Rico Public Housing Administration (PRPHA) and provide construction management for the Puerto Rico Department of Housing under its CDBG-DR/MIT programs.' },
+        { q: 'What does your accounting include?', a: 'Professional property accounting with full accrual general ledger and a fully auditable system of books and records.' },
+        { q: 'Can you manage maintenance and capital projects?', a: 'Yes. We provide unit and property inspections, preventive and emergency maintenance, and construction management, plus contract administration from scope of work and bid analysis to implementation.' },
+        { q: 'How do we get a management proposal?', a: `Send us the property details through our <a href="${path('contact', lang)}">contact form</a> or call (787) 793-8181. We review the property and prepare a written proposal.` },
+      ] },
+      { id: 'residents', title: 'For residents & applicants', items: [
+        { q: 'How do I apply for an apartment in a property managed by Mora Housing?', a: `Apply at the management office of the property you’re interested in. Our <a href="${res}">Residents page</a> explains the process and the documents usually requested.` },
+        { q: 'How do I apply for public housing (residenciales públicos)?', a: 'Public housing applications are handled by the Puerto Rico Public Housing Administration (AVP). Visit <a href="https://www.avp.pr.gov/" target="_blank" rel="noopener">avp.pr.gov</a> for information.' },
+        { q: 'Who qualifies for affordable housing?', a: 'Eligibility depends on the program. Most affordable housing programs use household income limits, set as a percentage of the Area Median Income (AMI) and adjusted by household size.' },
+        { q: 'How do I request a repair?', a: 'Contact your property’s management office. For any emergency that puts people at risk, call 911 first.' },
+        { q: 'How do I request a reasonable accommodation?', a: `If you or someone in your household has a disability, contact your property office or reach us through the <a href="${res}#ask">Residents form</a>. Learn more on our <a href="${fh}">Fair Housing & Accessibility</a> page.` },
+        { q: 'Can I send my documents through this website?', a: 'No. Please never send Social Security numbers, bank details or medical information through the website. Deliver documents only to your property’s management office.' },
+      ] },
+    ],
+    ctaTitle: 'Still have', ctaMuted: 'questions?', ctaText: 'Our team is happy to help. Call us or send us a message.',
+  },
+  es: {
+    title: 'Preguntas frecuentes — Administración de propiedades y vivienda asequible',
+    description: 'Respuestas para dueños, desarrolladores, agencias, residentes y solicitantes sobre los servicios de Mora Housing y la vivienda asequible en Puerto Rico.',
+    eyebrow: 'Preguntas frecuentes', h1: 'Preguntas', h1Muted: 'con respuesta.',
+    lead: 'Respuestas para dueños y agencias, y para residentes y solicitantes. ¿No encuentras la tuya? Escríbenos.',
+    groups: [
+      { id: 'duenos', title: 'Para dueños, desarrolladores y agencias', items: [
+        { q: '¿Qué hace una compañía de administración de propiedades de servicio completo?', a: 'Nos encargamos de toda la operación de la propiedad: operaciones y arrendamiento, contabilidad, mantenimiento y gerencia de construcción, administración de contratos, recursos humanos, cumplimiento reglamentario y, en proyectos nuevos, apoyo al desarrollo desde el financiamiento hasta la ocupación.' },
+        { q: '¿Qué tipos de propiedades administra Mora Housing?', a: 'Vivienda multifamiliar convencional y subsidiada, oficinas, comercios y otras propiedades comerciales en todo Puerto Rico.' },
+        { q: '¿Tienen experiencia con LIHTC y programas de HUD?', a: 'Sí. Nuestra experiencia abarca los Créditos Contributivos para Vivienda de Bajos Ingresos (LIHTC) y toda la gama de programas de HUD.' },
+        { q: '¿Trabajan con agencias públicas?', a: 'Sí. Somos agente administrador de residenciales públicos de la Administración de Vivienda Pública (AVP) y ofrecemos gerencia de construcción al Departamento de la Vivienda bajo sus programas CDBG-DR/MIT.' },
+        { q: '¿Qué incluye su servicio de contabilidad?', a: 'Contabilidad profesional de propiedades con mayor general por acumulación y un sistema de libros y récords completamente auditable.' },
+        { q: '¿Pueden encargarse del mantenimiento y de proyectos de capital?', a: 'Sí. Ofrecemos inspecciones de unidades y propiedades, mantenimiento preventivo y de emergencia y gerencia de construcción, además de administración de contratos: alcance de trabajo, análisis de propuestas e implementación.' },
+        { q: '¿Cómo obtenemos una propuesta de administración?', a: `Envíanos los detalles de la propiedad mediante nuestro <a href="${path('contact', lang)}">formulario de contacto</a> o llama al (787) 793-8181. Evaluamos la propiedad y preparamos una propuesta por escrito.` },
+      ] },
+      { id: 'residentes', title: 'Para residentes y solicitantes', items: [
+        { q: '¿Cómo solicito un apartamento en una propiedad administrada por Mora Housing?', a: `Solicita en la oficina de administración de la propiedad que te interesa. Nuestra <a href="${res}">página de Residentes</a> explica el proceso y los documentos que suelen pedirse.` },
+        { q: '¿Cómo solicito vivienda pública (residenciales públicos)?', a: 'Las solicitudes de vivienda pública las atiende la Administración de Vivienda Pública (AVP). Visita <a href="https://www.avp.pr.gov/" target="_blank" rel="noopener">avp.pr.gov</a> para más información.' },
+        { q: '¿Quién cualifica para vivienda asequible?', a: 'Depende del programa. La mayoría de los programas de vivienda asequible usan límites de ingreso del hogar, establecidos como un porcentaje del Ingreso Mediano del Área (AMI) y ajustados según el tamaño del hogar.' },
+        { q: '¿Cómo solicito una reparación?', a: 'Comunícate con la oficina de administración de tu propiedad. Ante cualquier emergencia que ponga en riesgo a las personas, llama primero al 911.' },
+        { q: '¿Cómo solicito un acomodo razonable?', a: `Si tú o alguien de tu hogar tiene una discapacidad, comunícate con la oficina de tu propiedad o escríbenos mediante el <a href="${res}#ask">formulario de Residentes</a>. Más información en nuestra página de <a href="${fh}">Vivienda justa y accesibilidad</a>.` },
+        { q: '¿Puedo enviar mis documentos por este sitio web?', a: 'No. Nunca envíes números de Seguro Social, datos bancarios ni información médica a través del sitio web. Entrega los documentos solo en la oficina de administración de tu propiedad.' },
+      ] },
+    ],
+    ctaTitle: '¿Todavía tienes', ctaMuted: 'preguntas?', ctaText: 'Nuestro equipo te ayuda con gusto. Llámanos o envíanos un mensaje.',
+  },
+}[lang];
+const crumbs = [{ name: u.nav.faq, href: path('faq', lang) }];
+const strip = (h: string) => h.replace(/<[^>]+>/g, '');
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.groups.flatMap((g) => g.items).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) }];
+---
+<BaseLayout lang={lang} routeKey="faq" title={c.title} description={c.description} breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <PageHero lang={lang} eyebrow={c.eyebrow} title={c.h1} muted={c.h1Muted} lead={c.lead} crumbs={crumbs}>
+    <nav class="mt-10 flex flex-wrap gap-2" aria-label={c.eyebrow}>
+      {c.groups.map((g) => <a href={`#${g.id}`} class="rounded-pill bg-white px-5 py-2.5 text-sm font-semibold text-ink ring-1 ring-stone-300 hover:ring-ink">{g.title}</a>)}
+    </nav>
+  </PageHero>
+  <div class="container-site section-y space-y-20">
+    {c.groups.map((g) => (
+      <section id={g.id} class="grid scroll-mt-32 gap-8 lg:grid-cols-12" aria-labelledby={`${g.id}-t`}>
+        <h2 id={`${g.id}-t`} class="text-heading-lg text-ink lg:col-span-4">{g.title}</h2>
+        <Accordion items={g.items} class="lg:col-span-8 [&_a]:font-semibold [&_a]:text-blue-500 [&_a]:underline [&_a]:underline-offset-2" />
+      </section>
+    ))}
+  </div>
+  <CTABand lang={lang} title={c.ctaTitle} muted={c.ctaMuted} text={c.ctaText} ctaHref={path('contact', lang)} ctaLabel={u.cta.contact} />
+</BaseLayout>

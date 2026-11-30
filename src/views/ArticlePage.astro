@@ -1,0 +1,40 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CTABand from '@/components/CTABand.astro';
+import Button from '@/components/Button.astro';
+import type { Lang } from '@/i18n/routes';
+import { path, resourcePath } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { company } from '@/data/site';
+import { type Article, alternatesFor, formatDate, slugOf } from '@/lib/articles';
+
+interface Props { article: Article }
+const { article } = Astro.props;
+const lang = article.data.lang as Lang;
+const u = ui[lang];
+const { Content } = await render(article);
+const alternates = await alternatesFor(article);
+const url = new URL(resourcePath(lang, slugOf(article)), Astro.site).href;
+const crumbs = [{ name: u.nav.resources, href: path('resources', lang) }, { name: article.data.title, href: resourcePath(lang, slugOf(article)) }];
+const c = lang === 'en'
+  ? { back: 'All resources', min: 'min read', published: 'Published', ctaTitle: 'Need help with', ctaMuted: 'your property?', ctaText: 'Talk to our team about full-service management.' }
+  : { back: 'Todos los recursos', min: 'min de lectura', published: 'Publicado', ctaTitle: '¿Necesitas ayuda con', ctaMuted: 'tu propiedad?', ctaText: 'Habla con nuestro equipo sobre administración de servicio completo.' };
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: article.data.title, description: article.data.description, inLanguage: lang,
+  datePublished: article.data.date.toISOString(), dateModified: (article.data.updated ?? article.data.date).toISOString(),
+  mainEntityOfPage: url, author: { '@id': `${company.url}/#organization` }, publisher: { '@id': `${company.url}/#organization` },
+  image: new URL(`/og/og-${lang}.png`, Astro.site).href,
+}];
+---
+<BaseLayout lang={lang} title={article.data.title} description={article.data.description} alternates={alternates} ogType="article" breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <PageHero lang={lang} eyebrow={article.data.category} title={article.data.title} crumbs={crumbs}>
+    <p class="mt-8 text-caption text-stone-600">{c.published} <time datetime={article.data.date.toISOString()}>{formatDate(article.data.date, lang)}</time> · {article.data.readingMinutes} {c.min}</p>
+  </PageHero>
+  <article class="container-site section-y">
+    <div class="prose-mora mx-auto text-body"><Content /></div>
+    <div class="mx-auto mt-14 max-w-[70ch] border-t border-stone-200 pt-8"><Button href={path('resources', lang)} variant="link">{c.back}</Button></div>
+  </article>
+  <CTABand lang={lang} title={c.ctaTitle} muted={c.ctaMuted} text={c.ctaText} />
+</BaseLayout>

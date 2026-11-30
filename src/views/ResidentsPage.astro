@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import ContactForm from '@/components/ContactForm.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { company } from '@/data/site';
+import photo from '@/assets/photos/residential-midrise.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+const HUD_LOCATOR = 'https://resources.hud.gov/';
+const AVP = 'https://www.avp.pr.gov/';
+const HUD_REPORT = 'https://www.hud.gov/reporthousingdiscrimination';
+const c = {
+  en: {
+    title: 'Residents & Applicants — How to Apply for Affordable Housing in Puerto Rico',
+    description: 'How affordable housing applications work in Puerto Rico, documents usually requested, maintenance requests, reasonable accommodations and your Fair Housing rights.',
+    eyebrow: 'Residents & applicants', h1: 'Finding an affordable home,', h1Muted: 'step by step.',
+    lead: 'Whether you are looking for housing or already live in a property we manage, here is what you need to know.',
+    applyEyebrow: 'How to apply', applyTitle: 'Where your application', applyMuted: 'goes depends on the property.',
+    apply: [
+      { icon: 'operations', t: 'Properties with LIHTC or HUD programs', d: 'Apply directly at the management office of the property you are interested in. Eligibility is based on household income limits, which are set as a percentage of the Area Median Income (AMI). Some properties keep waiting lists.' },
+      { icon: 'home', t: 'Public housing (residenciales públicos)', d: 'Applications for public housing are handled by the Puerto Rico Public Housing Administration (AVP), not by the management agent.', link: AVP, linkLabel: 'Visit avp.pr.gov' },
+      { icon: 'search', t: 'Find affordable properties', d: 'HUD’s Resource Locator lists HUD-assisted properties and offices across Puerto Rico. It does not show vacancies, so call the property to ask about availability.', link: HUD_LOCATOR, linkLabel: 'Open the HUD Resource Locator' },
+    ],
+    docsEyebrow: 'Documents', docsTitle: 'What you’ll usually', docsMuted: 'be asked for.',
+    docsLead: 'Requirements vary by program and property. The management office will tell you exactly what to bring — these are the most common items.',
+    docs: ['A valid photo ID for every adult in the household', 'Proof of income for every household member who receives income (pay stubs, benefit or pension letters, etc.)', 'Information about everyone who will live in the unit', 'Social Security information or other identification, as required by the program', 'Information about assets, such as bank accounts'],
+    docsNote: 'Never send Social Security numbers, bank details or medical information through this website. Deliver documents only to the property’s management office.',
+    liveEyebrow: 'Living here', liveTitle: 'If you live in a', liveMuted: 'property we manage.',
+    live: [
+      { icon: 'wrenchSm', t: 'Maintenance requests', d: 'Report repairs to your property’s management office. For any emergency that puts people at risk — fire, gas leak, medical emergency — call 911 first.' },
+      { icon: 'doc', t: 'Income recertification', d: 'Most subsidized and tax-credit properties require households to periodically recertify their income and household composition. Your office will notify you ahead of time.' },
+      { icon: 'clock', t: 'Rent and office hours', d: 'Your property’s management office can answer questions about rent payments, notices and office hours.' }, // TODO(client): add rent payment methods if centralized
+    ],
+    rightsEyebrow: 'Your rights', rightsTitle: 'Fair housing', rightsMuted: 'is the law.',
+    rights: 'Federal law prohibits housing discrimination based on race, color, national origin, religion, sex, familial status or disability. Mora Housing is fully committed to local, state and federal Fair Housing laws.',
+    raTitle: 'Reasonable accommodations', raText: 'If you or a member of your household has a disability, you may request a reasonable accommodation (a change in a rule, policy or service) or a reasonable modification (a physical change to your unit or common areas). Contact your property office or use the form below.',
+    reportTitle: 'Report discrimination', reportText: 'If you believe your fair housing rights were violated, you can report it to HUD online or by calling 1-800-669-9777.', reportLink: 'Report to HUD',
+    formEyebrow: 'Ask us', formTitle: 'Have a question?', formMuted: 'We’re here to help.',
+    formLead: 'Use this form for questions about housing applications, your home or accommodation requests. For emergencies, call 911.',
+    photoAlt: 'White mid-rise residential building with balconies surrounded by trees',
+  },
+  es: {
+    title: 'Residentes y solicitantes — Cómo solicitar vivienda asequible en Puerto Rico',
+    description: 'Cómo funcionan las solicitudes de vivienda asequible en Puerto Rico, documentos que suelen pedirse, mantenimiento, acomodos razonables y tus derechos de Vivienda Justa.',
+    eyebrow: 'Residentes y solicitantes', h1: 'Encontrar un hogar asequible,', h1Muted: 'paso a paso.',
+    lead: 'Si buscas vivienda o ya vives en una propiedad que administramos, aquí tienes lo que necesitas saber.',
+    applyEyebrow: 'Cómo solicitar', applyTitle: 'Dónde se presenta tu solicitud', applyMuted: 'depende de la propiedad.',
+    apply: [
+      { icon: 'operations', t: 'Propiedades con programas LIHTC o de HUD', d: 'Solicita directamente en la oficina de administración de la propiedad que te interesa. La elegibilidad depende de límites de ingreso del hogar, establecidos como un porcentaje del Ingreso Mediano del Área (AMI). Algunas propiedades tienen listas de espera.' },
+      { icon: 'home', t: 'Vivienda pública (residenciales públicos)', d: 'Las solicitudes de vivienda pública las atiende la Administración de Vivienda Pública (AVP), no el agente administrador.', link: AVP, linkLabel: 'Visitar avp.pr.gov' },
+      { icon: 'search', t: 'Encuentra propiedades asequibles', d: 'El Resource Locator de HUD muestra propiedades y oficinas asistidas por HUD en Puerto Rico. No muestra disponibilidad, así que llama a la propiedad para preguntar.', link: HUD_LOCATOR, linkLabel: 'Abrir el Resource Locator de HUD' },
+    ],
+    docsEyebrow: 'Documentos', docsTitle: 'Lo que normalmente', docsMuted: 'te van a pedir.',
+    docsLead: 'Los requisitos varían según el programa y la propiedad. La oficina de administración te dirá exactamente qué llevar; estos son los documentos más comunes.',
+    docs: ['Identificación vigente con foto de cada adulto del hogar', 'Evidencia de ingresos de cada miembro del hogar que reciba ingresos (talonarios, cartas de beneficios o pensión, etc.)', 'Información de todas las personas que vivirán en la unidad', 'Información de Seguro Social u otra identificación, según lo exija el programa', 'Información sobre activos, como cuentas de banco'],
+    docsNote: 'Nunca envíes números de Seguro Social, datos bancarios ni información médica a través de este sitio web. Entrega los documentos solo en la oficina de administración de la propiedad.',
+    liveEyebrow: 'Si ya vives aquí', liveTitle: 'Si vives en una', liveMuted: 'propiedad que administramos.',
+    live: [
+      { icon: 'wrenchSm', t: 'Solicitudes de mantenimiento', d: 'Reporta las reparaciones a la oficina de administración de tu propiedad. Ante cualquier emergencia que ponga en riesgo a las personas —fuego, escape de gas, emergencia médica— llama primero al 911.' },
+      { icon: 'doc', t: 'Recertificación de ingresos', d: 'La mayoría de las propiedades subsidiadas y con créditos contributivos requieren que los hogares recertifiquen periódicamente sus ingresos y composición familiar. Tu oficina te avisará con tiempo.' },
+      { icon: 'clock', t: 'Renta y horario de oficina', d: 'La oficina de administración de tu propiedad puede contestar preguntas sobre pagos de renta, avisos y horarios.' },
+    ],
+    rightsEyebrow: 'Tus derechos', rightsTitle: 'La vivienda justa', rightsMuted: 'es la ley.',
+    rights: 'La ley federal prohíbe el discrimen en la vivienda por raza, color, origen nacional, religión, sexo, estado familiar o discapacidad. Mora Housing está totalmente comprometida con las leyes de Vivienda Justa locales, estatales y federales.',
+    raTitle: 'Acomodos razonables', raText: 'Si tú o un miembro de tu hogar tiene una discapacidad, puedes solicitar un acomodo razonable (un cambio en una regla, política o servicio) o una modificación razonable (un cambio físico en tu unidad o en las áreas comunes). Comunícate con la oficina de tu propiedad o usa el formulario de abajo.',
+    reportTitle: 'Reporta el discrimen', reportText: 'Si crees que se violaron tus derechos de vivienda justa, puedes reportarlo a HUD en línea (también en español) o llamando al 1-800-669-9777.', reportLink: 'Reportar a HUD',
+    formEyebrow: 'Pregúntanos', formTitle: '¿Tienes una pregunta?', formMuted: 'Estamos para ayudarte.',
+    formLead: 'Usa este formulario para preguntas sobre solicitudes de vivienda, tu hogar o solicitudes de acomodo. En emergencias, llama al 911.',
+    photoAlt: 'Edificio residencial blanco con balcones rodeado de árboles',
+  },
+}[lang];
+const crumbs = [{ name: u.nav.residents, href: path('residents', lang) }];
+---
+<BaseLayout lang={lang} routeKey="residents" title={c.title} description={c.description} breadcrumbs={crumbs}>
+  <PageHero lang={lang} eyebrow={c.eyebrow} title={c.h1} muted={c.h1Muted} lead={c.lead} crumbs={crumbs}>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Button href="#ask" variant="dark">{c.formTitle}</Button>
+      <a href={`tel:${company.phoneE164}`} class="inline-flex h-[52px] items-center gap-3 rounded-pill bg-white px-6 font-semibold text-ink ring-1 ring-stone-300 ring-inset"><Icon name="phone" size={18} />{company.phone}</a>
+    </div>
+  </PageHero>
+
+  <section class="container-site section-y" aria-labelledby="apply-title">
+    <SectionHeading id="apply-title" eyebrow={c.applyEyebrow} title={c.applyTitle} muted={c.applyMuted} />
+    <ol class="mt-12 grid gap-4 lg:grid-cols-3">
+      {c.apply.map((a, i) => (
+        <li class="flex flex-col rounded-lg bg-white p-7 ring-1 ring-stone-200" data-reveal style={`--reveal-i:${i}`}>
+          <span class="flex items-center justify-between"><span class="grid size-12 place-items-center rounded-full bg-blue-100 text-blue-600"><Icon name={a.icon as any} size={22} /></span><span class="font-display text-2xl text-gold-600">0{i + 1}</span></span>
+          <h3 class="mt-5 font-display text-heading-sm font-semibold text-ink">{a.t}</h3>
+          <p class="mt-3 flex-1 text-body-sm text-stone-600">{a.d}</p>
+          {a.link && <a href={a.link} target="_blank" rel="noopener" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-500 hover:text-blue-700">{a.linkLabel}<Icon name="external" size={15} /></a>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="bg-white section-y" aria-labelledby="docs-title">
+    <div class="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <SectionHeading id="docs-title" eyebrow={c.docsEyebrow} title={c.docsTitle} muted={c.docsMuted} lead={c.docsLead} />
+        <Image src={photo} alt={c.photoAlt} widths={[480, 720, 960]} sizes="(min-width:1024px) 40vw, 100vw" class="mt-10 hidden aspect-[4/3] w-full rounded-lg object-cover lg:block" />
+      </div>
+      <div class="lg:col-span-7">
+        <ul class="divide-y divide-stone-200 rounded-lg ring-1 ring-stone-200">
+          {c.docs.map((d) => <li class="flex gap-4 p-5 text-body text-ink"><span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-800"><Icon name="check" size={16} /></span>{d}</li>)}
+        </ul>
+        <p class="mt-6 flex gap-3 rounded-md bg-blue-50 p-5 text-body-sm text-blue-700"><Icon name="alert" size={20} class="mt-0.5 shrink-0" />{c.docsNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-site section-y" aria-labelledby="live-title">
+    <SectionHeading id="live-title" eyebrow={c.liveEyebrow} title={c.liveTitle} muted={c.liveMuted} />
+    <ul class="mt-12 grid gap-4 md:grid-cols-3">
+      {c.live.map((l, i) => (
+        <li class="rounded-lg bg-white p-7 ring-1 ring-stone-200" data-reveal style={`--reveal-i:${i}`}>
+          <span class="grid size-12 place-items-center rounded-full bg-blue-100 text-blue-600"><Icon name={l.icon as any} size={22} /></span>
+          <h3 class="mt-5 font-display text-heading-sm font-semibold text-ink">{l.t}</h3>
+          <p class="mt-3 text-body-sm text-stone-600">{l.d}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="px-3 sm:px-4" aria-labelledby="rights-title">
+    <div class="rounded-xl bg-navy-900 py-20 text-white sm:py-24">
+      <div class="container-site grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <SectionHeading id="rights-title" inverse eyebrow={c.rightsEyebrow} title={c.rightsTitle} muted={c.rightsMuted} lead={c.rights} />
+          <div class="mt-8"><Button href={path('fairHousing', lang)} variant="ghost-inverse">{u.nav.fairHousing}</Button></div>
+        </div>
+        <div class="grid gap-4 lg:col-span-7">
+          <div class="rounded-lg bg-white/[0.06] p-7 ring-1 ring-white/10"><h3 class="flex items-center gap-3 font-display text-heading-sm font-semibold"><Icon name="access" size={22} class="text-gold-200" />{c.raTitle}</h3><p class="mt-3 text-body-sm text-stone-300">{c.raText}</p></div>
+          <div class="rounded-lg bg-white/[0.06] p-7 ring-1 ring-white/10"><h3 class="flex items-center gap-3 font-display text-heading-sm font-semibold"><Icon name="scale" size={22} class="text-gold-200" />{c.reportTitle}</h3><p class="mt-3 text-body-sm text-stone-300">{c.reportText}</p><a href={HUD_REPORT} target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gold-200 hover:text-white">{c.reportLink}<Icon name="external" size={15} /></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ask" class="container-site section-y scroll-mt-28" aria-labelledby="ask-title">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5"><SectionHeading id="ask-title" eyebrow={c.formEyebrow} title={c.formTitle} muted={c.formMuted} lead={c.formLead} /></div>
+      <div class="lg:col-span-7"><ContactForm lang={lang} mode="resident" id="resident-form" /></div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+import type { Crumb } from '@/layouts/BaseLayout.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+interface Props { lang: Lang; eyebrow: string; title: string; muted?: string; lead?: string; crumbs?: Crumb[]; tone?: 'light' | 'muted' }
+const { lang, eyebrow, title, muted, lead, crumbs = [], tone = 'muted' } = Astro.props;
+---
+<section class="px-3 pt-3 sm:px-4 sm:pt-4">
+  <div class:list={['rounded-xl pt-32 pb-14 sm:pt-40 sm:pb-20', tone === 'muted' ? 'bg-stone-50' : 'bg-white']}>
+    <div class="container-site">
+      {crumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" class="mb-8 text-caption text-stone-600">
+          <ol class="flex flex-wrap items-center gap-2">
+            <li><a class="hover:text-ink" href={path('home', lang)}>{ui[lang].breadcrumbHome}</a></li>
+            {crumbs.map((c, i) => (
+              <li class="flex items-center gap-2"><span aria-hidden="true" class="text-stone-400">/</span>
+                {i === crumbs.length - 1 ? <span aria-current="page" class="text-ink">{c.name}</span> : <a class="hover:text-ink" href={c.href}>{c.name}</a>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="eyebrow">{eyebrow}</p>
+          <h1 class="mt-5 text-display-lg text-ink">{title}{muted && <> <span class="text-stone-500">{muted}</span></>}</h1>
+        </div>
+        {lead && <p class="text-lead text-stone-600 lg:col-span-4 lg:pb-2">{lead}</p>}
+      </div>
+      <slot />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+---
+<BaseLayout lang="en" alternates={{ en: "/", es: "/es/" }} title="Page not found | Página no encontrada" description="The page you are looking for doesn’t exist. La página que buscas no existe." noindex>
+  <section class="px-3 pt-3 sm:px-4 sm:pt-4">
+    <div class="rounded-xl bg-stone-50 pt-36 pb-24 sm:pt-44">
+      <div class="container-site grid gap-14 lg:grid-cols-2">
+        <div>
+          <p class="eyebrow">Error 404</p>
+          <h1 class="mt-5 text-display-lg text-ink">Page not found. <span class="text-stone-500">Let’s get you home.</span></h1>
+          <p class="mt-6 text-lead text-stone-600">The page may have moved after our website update.</p>
+          <div class="mt-8 flex flex-wrap gap-3"><Button href="/">Go to Home</Button><Button href="/contact/" variant="secondary" arrow={false}>Contact us</Button></div>
+        </div>
+        <div lang="es" class="lg:border-l lg:border-stone-200 lg:pl-14">
+          <p class="eyebrow">Error 404</p>
+          <p class="mt-5 font-display text-display-lg text-ink" role="heading" aria-level="2">Página no encontrada. <span class="text-stone-500">Volvamos al inicio.</span></p>
+          <p class="mt-6 text-lead text-stone-600">Es posible que la página haya cambiado tras la actualización de nuestro sitio.</p>
+          <div class="mt-8 flex flex-wrap gap-3"><Button href="/es/">Ir al inicio</Button><Button href="/es/contacto/" variant="secondary" arrow={false}>Contáctanos</Button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

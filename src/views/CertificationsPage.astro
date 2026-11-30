@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import CredentialCard from '@/components/CredentialCard.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { credentials } from '@/data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+const c = {
+  en: {
+    title: 'Certifications, Affiliations & Government Partners',
+    description: 'Mora Housing is affiliated with NAHMA, SAHMA, NLHA and NCHM, is a Lead-Safe EPA Certified Firm and serves PRPHA and the Puerto Rico Department of Housing.',
+    eyebrow: 'Certifications', h1: 'Standards', h1Muted: 'you can verify.',
+    lead: 'The associations we belong to, the certifications we hold and the public agencies that trust us with their properties.',
+    affTitle: 'Professional affiliations', affMuted: 'and certifications',
+    affLead: 'Membership in the national and regional associations that set standards for affordable housing management.',
+    govEyebrow: 'Government partners', govTitle: 'Trusted by', govMuted: 'Puerto Rico’s housing agencies.',
+    govLead: 'Public agencies hold management agents to strict program, procurement and reporting rules. We meet them every day.',
+    stdEyebrow: 'Quality standards', stdTitle: 'The rules we', stdMuted: 'work by.',
+    standards: [
+      { icon: 'compliance', t: 'Low Income Housing Tax Credits', d: 'Compliance practices for LIHTC properties throughout their compliance period.' },
+      { icon: 'doc', t: 'HUD programs', d: 'Experience across the full range of HUD multifamily programs and their requirements.' },
+      { icon: 'scale', t: 'Fair Housing', d: 'Full commitment to local, state and federal Fair Housing laws in every property and every decision.' },
+      { icon: 'maintenance', t: 'Lead-safe work practices', d: 'EPA Renovation, Repair and Painting Rule practices for work in pre-1978 housing.' },
+    ],
+    ctaTitle: 'Want to see our credentials', ctaMuted: 'in detail?', ctaText: 'We’re happy to share membership and certification documentation as part of your proposal.',
+  },
+  es: {
+    title: 'Certificaciones, afiliaciones y socios de gobierno',
+    description: 'Mora Housing está afiliada a NAHMA, SAHMA, NLHA y NCHM, es firma certificada Lead-Safe de la EPA y sirve a la AVP y al Departamento de la Vivienda de Puerto Rico.',
+    eyebrow: 'Certificaciones', h1: 'Estándares', h1Muted: 'que puedes verificar.',
+    lead: 'Las asociaciones a las que pertenecemos, las certificaciones que tenemos y las agencias públicas que nos confían sus propiedades.',
+    affTitle: 'Afiliaciones profesionales', affMuted: 'y certificaciones',
+    affLead: 'Somos miembros de las asociaciones nacionales y regionales que establecen los estándares de la administración de vivienda asequible.',
+    govEyebrow: 'Socios de gobierno', govTitle: 'La confianza de', govMuted: 'las agencias de vivienda de Puerto Rico.',
+    govLead: 'Las agencias públicas exigen a sus agentes administradores reglas estrictas de programa, compras e informes. Las cumplimos todos los días.',
+    stdEyebrow: 'Estándares de calidad', stdTitle: 'Las reglas con las', stdMuted: 'que trabajamos.',
+    standards: [
+      { icon: 'compliance', t: 'Créditos contributivos LIHTC', d: 'Prácticas de cumplimiento para propiedades LIHTC durante todo su periodo de cumplimiento.' },
+      { icon: 'doc', t: 'Programas de HUD', d: 'Experiencia en toda la gama de programas multifamiliares de HUD y sus requisitos.' },
+      { icon: 'scale', t: 'Vivienda Justa', d: 'Compromiso total con las leyes de Vivienda Justa locales, estatales y federales en cada propiedad y cada decisión.' },
+      { icon: 'maintenance', t: 'Trabajo seguro ante el plomo', d: 'Prácticas de la Regla RRP de la EPA para trabajos en viviendas construidas antes de 1978.' },
+    ],
+    ctaTitle: '¿Quieres ver nuestras credenciales', ctaMuted: 'en detalle?', ctaText: 'Con gusto compartimos la documentación de membresías y certificaciones como parte de tu propuesta.',
+  },
+}[lang];
+const crumbs = [{ name: u.nav.certifications, href: path('certifications', lang) }];
+const aff = credentials.filter((x) => x.kind !== 'government');
+const gov = credentials.filter((x) => x.kind === 'government');
+---
+<BaseLayout lang={lang} routeKey="certifications" title={c.title} description={c.description} breadcrumbs={crumbs}>
+  <PageHero lang={lang} eyebrow={c.eyebrow} title={c.h1} muted={c.h1Muted} lead={c.lead} crumbs={crumbs} />
+
+  <section class="container-site section-y" aria-labelledby="aff-title">
+    <SectionHeading id="aff-title" align="split" title={c.affTitle} muted={c.affMuted} lead={c.affLead} />
+    <div class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {aff.map((x) => <div id={x.id} class="scroll-mt-32 grid"><CredentialCard lang={lang} c={x} /></div>)}
+    </div>
+  </section>
+
+  <section class="px-3 sm:px-4" aria-labelledby="gov-title">
+    <div class="rounded-xl bg-navy-900 py-20 text-white sm:py-24">
+      <div class="container-site grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5"><SectionHeading id="gov-title" inverse eyebrow={c.govEyebrow} title={c.govTitle} muted={c.govMuted} lead={c.govLead} /></div>
+        <div class="grid gap-4 lg:col-span-7">
+          {gov.map((x) => (
+            <article id={x.id} class="scroll-mt-32 rounded-lg bg-white/[0.06] p-7 ring-1 ring-white/10" data-reveal>
+              <div class="flex items-center justify-between gap-4">
+                <span class="font-display text-heading-md font-medium text-gold-200">{x.abbr}</span>
+                <span class="rounded-pill bg-white/10 px-3 py-1 text-xs font-semibold text-blue-200">{x.badge[lang]}</span>
+              </div>
+              <h3 class="mt-4 font-display text-heading-sm font-semibold">{x.name[lang]}</h3>
+              <p class="mt-2 text-body-sm text-stone-300">{x.description[lang]}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-site section-y" aria-labelledby="std-title">
+    <SectionHeading id="std-title" eyebrow={c.stdEyebrow} title={c.stdTitle} muted={c.stdMuted} />
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {c.standards.map((s, i) => (
+        <li class="rounded-lg bg-white p-7 ring-1 ring-stone-200" data-reveal style={`--reveal-i:${i}`}>
+          <span class="grid size-12 place-items-center rounded-full bg-blue-100 text-blue-600"><Icon name={s.icon as any} size={22} /></span>
+          <h3 class="mt-5 font-display text-heading-sm font-semibold text-ink">{s.t}</h3>
+          <p class="mt-3 text-body-sm text-stone-600">{s.d}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CTABand lang={lang} title={c.ctaTitle} muted={c.ctaMuted} text={c.ctaText} />
+</BaseLayout>

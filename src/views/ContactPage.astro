@@ -1,0 +1,110 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import ContactForm from '@/components/ContactForm.astro';
+import Accordion from '@/components/Accordion.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import Icon from '@/components/Icon.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui, formText } from '@/i18n/ui';
+import { company } from '@/data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+const c = {
+  en: {
+    title: 'Contact Us — Request a Property Management Proposal',
+    description: 'Contact Mora Housing Management in San Juan, Puerto Rico. Request a management proposal or call (787) 793-8181.',
+    eyebrow: 'Contact', h1: 'Let’s talk about', h1Muted: 'your property.',
+    lead: 'Tell us what you need and the right person on our team will get back to you.',
+    direct: 'Reach us directly', call: 'Call', email: 'Email', fax: 'Fax', visit: 'Visit', hours: 'Office hours',
+    coverage: 'Service area', coverageText: 'We manage properties throughout Puerto Rico from our office in San Juan.',
+    mapLoad: 'Load interactive map', mapOpen: 'Open in Google Maps', mapNote: 'The map loads from Google only when you ask for it.',
+    faqTitle: 'Before you write', faqs: [
+      { q: 'I live in a property you manage. Who should I contact?', a: 'For day-to-day matters, start with your property’s management office. You can also use this form — choose “Resident / applicant” — or call (787) 793-8181.' },
+      { q: 'I’m looking for an apartment. Can I apply here?', a: 'Applications are handled by each property’s management office, and public housing applications are handled by the Puerto Rico Public Housing Administration. Our Residents page explains the process.' },
+      { q: 'What information should I include in a management inquiry?', a: 'The property’s location, type, number of units and the programs it participates in (for example LIHTC or HUD), plus what you need help with.' },
+    ],
+  },
+  es: {
+    title: 'Contacto — Solicita una propuesta de administración',
+    description: 'Comunícate con Mora Housing Management en San Juan, Puerto Rico. Solicita una propuesta de administración o llama al (787) 793-8181.',
+    eyebrow: 'Contacto', h1: 'Hablemos de', h1Muted: 'tu propiedad.',
+    lead: 'Cuéntanos qué necesitas y la persona adecuada de nuestro equipo te responderá.',
+    direct: 'Comunícate directamente', call: 'Llama', email: 'Correo', fax: 'Fax', visit: 'Visítanos', hours: 'Horario de oficina',
+    coverage: 'Área de servicio', coverageText: 'Administramos propiedades en todo Puerto Rico desde nuestra oficina en San Juan.',
+    mapLoad: 'Cargar mapa interactivo', mapOpen: 'Abrir en Google Maps', mapNote: 'El mapa se carga desde Google solo cuando lo pides.',
+    faqTitle: 'Antes de escribir', faqs: [
+      { q: 'Vivo en una propiedad que ustedes administran. ¿A quién contacto?', a: 'Para asuntos del día a día, comienza con la oficina de administración de tu propiedad. También puedes usar este formulario —elige “Residente o solicitante”— o llamar al (787) 793-8181.' },
+      { q: 'Busco apartamento. ¿Puedo solicitar aquí?', a: 'Las solicitudes se manejan en la oficina de administración de cada propiedad, y las de vivienda pública las atiende la Administración de Vivienda Pública. Nuestra página de Residentes explica el proceso.' },
+      { q: '¿Qué información debo incluir en una consulta de administración?', a: 'La ubicación de la propiedad, el tipo, el número de unidades y los programas en los que participa (por ejemplo, LIHTC o HUD), además de lo que necesitas.' },
+    ],
+  },
+}[lang];
+const crumbs = [{ name: u.nav.contact, href: path('contact', lang) }];
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: c.title, url: new URL(path('contact', lang), Astro.site).href, about: { '@id': `${company.url}/#organization` } }];
+---
+<BaseLayout lang={lang} routeKey="contact" title={c.title} description={c.description} breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <PageHero lang={lang} eyebrow={c.eyebrow} title={c.h1} muted={c.h1Muted} lead={c.lead} crumbs={crumbs} />
+
+  <section class="container-site section-y pt-12! sm:pt-16!">
+    <div class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-7"><ContactForm lang={lang} /></div>
+      <aside class="grid content-start gap-4 lg:col-span-5">
+        <div class="rounded-lg bg-navy-900 p-7 text-white sm:p-8">
+          <h2 class="font-display text-heading-md font-medium">{c.direct}</h2>
+          <ul class="mt-6 space-y-5 text-body-sm">
+            <li class="flex gap-4"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-gold-200"><Icon name="phone" size={18} /></span><span><span class="block text-stone-300">{c.call}</span><a class="text-lg font-semibold hover:text-gold-200" href={`tel:${company.phoneE164}`}>{company.phone}</a></span></li>
+            <li class="flex gap-4"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-gold-200"><Icon name="mail" size={18} /></span><span><span class="block text-stone-300">{c.email}</span><a class="font-semibold break-all hover:text-gold-200" href={`mailto:${company.email}`}>{company.email}</a></span></li>
+            <li class="flex gap-4"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-gold-200"><Icon name="fax" size={18} /></span><span><span class="block text-stone-300">{c.fax}</span>{company.fax}</span></li>
+            <li class="flex gap-4"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-gold-200"><Icon name="pin" size={18} /></span><span><span class="block text-stone-300">{c.visit}</span>{company.address.line1}<br />{company.address.line2}<br />{company.address.city}, {company.address.region} {company.address.postalCode}</span></li>
+            <li class="flex gap-4"><span class="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-gold-200"><Icon name="clock" size={18} /></span><span><span class="block text-stone-300">{c.hours}</span>{company.hours[lang]}<br /><span class="text-stone-300">{formText[lang].response}</span></span></li>
+          </ul>
+        </div>
+        <div class="overflow-hidden rounded-lg bg-white ring-1 ring-stone-200">
+          <div data-map class="relative grid aspect-[4/3] place-items-center bg-stone-100 p-6 text-center">
+            <div>
+              <span class="mx-auto grid size-12 place-items-center rounded-full bg-white text-blue-500 shadow-sm"><Icon name="pin" size={22} /></span>
+              <p class="mt-4 font-display text-heading-sm font-semibold text-ink">Las Vistas Shopping Village</p>
+              <p class="text-body-sm text-stone-600">{company.address.city}, {company.address.region} {company.address.postalCode}</p>
+              <div class="mt-5 flex flex-wrap justify-center gap-2">
+                <button type="button" data-map-load data-src={company.mapsEmbed} class="h-11 rounded-pill bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-950">{c.mapLoad}</button>
+                <a href={company.mapsUrl} target="_blank" rel="noopener" class="inline-flex h-11 items-center gap-2 rounded-pill bg-white px-5 text-sm font-semibold text-ink ring-1 ring-stone-300 ring-inset">{c.mapOpen}<Icon name="external" size={15} /></a>
+              </div>
+              <p class="mt-4 text-caption text-stone-600">{c.mapNote}</p>
+            </div>
+          </div>
+          <div class="p-6">
+            <h2 class="text-caption font-semibold tracking-[0.12em] text-stone-600 uppercase">{c.coverage}</h2>
+            <p class="mt-2 text-body-sm text-ink">{c.coverageText}</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="container-site pb-24" aria-labelledby="cfaq-title">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4"><SectionHeading id="cfaq-title" title={c.faqTitle} /></div>
+      <Accordion items={c.faqs} class="lg:col-span-8" />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-map-load]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const box = btn.closest<HTMLElement>('[data-map]');
+      if (!box) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = btn.dataset.src!;
+      iframe.title = 'Google Maps — Las Vistas Shopping Village, San Juan';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.className = 'absolute inset-0 size-full border-0';
+      box.replaceChildren(iframe);
+    }),
+  );
+</script>

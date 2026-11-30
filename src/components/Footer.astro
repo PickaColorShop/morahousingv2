@@ -1,0 +1,62 @@
+---
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { company } from '@/data/site';
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import LangToggle from './LangToggle.astro';
+interface Props { lang: Lang; alternates: Record<Lang, string> }
+const { lang, alternates } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+const col1 = (['about', 'services', 'certifications', 'careers', 'resources'] as const);
+const col2 = (['residents', 'faq', 'contact', 'fairHousing', 'privacy'] as const);
+---
+<footer class="mt-auto rounded-t-xl bg-navy-900 text-stone-300">
+  <div class="container-site pt-16 pb-8 sm:pt-20">
+    <div class="grid gap-12 border-b border-white/10 pb-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-4">
+        <Logo lang={lang} inverse />
+        <p class="mt-6 max-w-sm text-body-sm">{t.footer.tagline}</p>
+        <Button href={path('contact', lang)} size="sm" class="mt-8">{t.cta.proposal}</Button>
+      </div>
+      <nav aria-labelledby="ft-company" class="lg:col-span-2">
+        <h2 id="ft-company" class="eyebrow eyebrow-inverse before:hidden">{t.footer.company}</h2>
+        <ul class="mt-5 space-y-3 text-body-sm">
+          {col1.map((k) => <li><a class="text-white transition-colors hover:text-gold-200" href={path(k, lang)}>{t.nav[k]}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-labelledby="ft-help" class="lg:col-span-3">
+        <h2 id="ft-help" class="eyebrow eyebrow-inverse before:hidden">{t.footer.help}</h2>
+        <ul class="mt-5 space-y-3 text-body-sm">
+          {col2.map((k) => <li><a class="text-white transition-colors hover:text-gold-200" href={path(k, lang)}>{t.nav[k]}</a></li>)}
+        </ul>
+      </nav>
+      <div class="lg:col-span-3">
+        <h2 class="eyebrow eyebrow-inverse before:hidden">{t.footer.office}</h2>
+        <address class="mt-5 space-y-3 text-body-sm not-italic">
+          <p class="flex gap-3"><Icon name="pin" size={18} class="mt-0.5 shrink-0 text-gold-200" /><span>{company.address.line1}<br />{company.address.line2}<br />{company.address.city}, {company.address.region} {company.address.postalCode}</span></p>
+          <p class="flex gap-3"><Icon name="phone" size={18} class="mt-0.5 shrink-0 text-gold-200" /><a class="text-white hover:text-gold-200" href={`tel:${company.phoneE164}`}>{company.phone}</a></p>
+          <p class="flex gap-3"><Icon name="fax" size={18} class="mt-0.5 shrink-0 text-gold-200" /><span>{t.footer.fax} {company.fax}</span></p>
+          <p class="flex gap-3"><Icon name="mail" size={18} class="mt-0.5 shrink-0 text-gold-200" /><a class="text-white hover:text-gold-200" href={`mailto:${company.email}`}>{company.email}</a></p>
+          <p class="flex gap-3"><Icon name="clock" size={18} class="mt-0.5 shrink-0 text-gold-200" /><span>{company.hours[lang]}</span></p>
+        </address>
+      </div>
+    </div>
+    <div class="flex flex-col gap-8 pt-8 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex max-w-3xl items-start gap-4 text-caption">
+        <svg class="h-12 w-auto shrink-0 text-white" viewBox="0 0 64 60" role="img" aria-label="Equal Housing Opportunity">
+          <path d="M32 3 3 26h8v31h42V26h8Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+          <rect x="20" y="30" width="24" height="5" fill="currentColor" /><rect x="20" y="41" width="24" height="5" fill="currentColor" />
+        </svg>
+        <p>{t.footer.eho}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-4 text-caption">
+        <LangToggle lang={lang} alternates={alternates} variant="long" />
+        <p>© {year} {company.legalName} {t.footer.rights}</p>
+      </div>
+    </div>
+  </div>
+</footer>

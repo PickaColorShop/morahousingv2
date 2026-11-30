@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import type { Lang } from '@/i18n/routes';
+import { path, resourcePath } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { articlesFor, slugOf, formatDate } from '@/lib/articles';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+const articles = await articlesFor(lang);
+const c = {
+  en: {
+    title: 'Resources — Guides on Affordable Housing & Property Management',
+    description: 'Practical guides from Mora Housing on affordable housing in Puerto Rico: property management, compliance, and how to apply for housing.',
+    eyebrow: 'Resources', h1: 'Guides and insights', h1Muted: 'on affordable housing.',
+    lead: 'Practical, plain-language articles for owners, agencies, residents and applicants.',
+    min: 'min read', empty: 'New articles coming soon.',
+    ctaTitle: 'Have a question', ctaMuted: 'we didn’t cover?', ctaText: 'Our team is happy to help.',
+  },
+  es: {
+    title: 'Recursos — Guías de vivienda asequible y administración de propiedades',
+    description: 'Guías prácticas de Mora Housing sobre vivienda asequible en Puerto Rico: administración de propiedades, cumplimiento y cómo solicitar vivienda.',
+    eyebrow: 'Recursos', h1: 'Guías y artículos', h1Muted: 'sobre vivienda asequible.',
+    lead: 'Artículos prácticos y en lenguaje sencillo para dueños, agencias, residentes y solicitantes.',
+    min: 'min de lectura', empty: 'Nuevos artículos próximamente.',
+    ctaTitle: '¿Tienes una pregunta', ctaMuted: 'que no cubrimos?', ctaText: 'Nuestro equipo te ayuda con gusto.',
+  },
+}[lang];
+const crumbs = [{ name: u.nav.resources, href: path('resources', lang) }];
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.title, inLanguage: lang,
+  hasPart: articles.map((a) => ({ '@type': 'Article', headline: a.data.title, url: new URL(resourcePath(lang, slugOf(a)), Astro.site).href, datePublished: a.data.date.toISOString() })),
+}];
+---
+<BaseLayout lang={lang} routeKey="resources" title={c.title} description={c.description} breadcrumbs={crumbs} jsonLd={jsonLd}>
+  <PageHero lang={lang} eyebrow={c.eyebrow} title={c.h1} muted={c.h1Muted} lead={c.lead} crumbs={crumbs} />
+  <section class="container-site section-y">
+    {articles.length === 0 ? <p class="text-lead text-stone-600">{c.empty}</p> : (
+      <ul class="grid gap-4 md:grid-cols-2">
+        {articles.map((a, i) => (
+          <li data-reveal style={`--reveal-i:${i % 2}`}>
+            <a href={resourcePath(lang, slugOf(a))} class="group flex h-full flex-col rounded-lg bg-white p-7 ring-1 ring-stone-200 transition-shadow hover:shadow-md sm:p-9">
+              <span class="flex items-center gap-3 text-caption text-stone-600">
+                <span class="rounded-pill bg-gold-100 px-3 py-1 font-semibold text-gold-800">{a.data.category}</span>
+                <time datetime={a.data.date.toISOString()}>{formatDate(a.data.date, lang)}</time>
+                <span aria-hidden="true">·</span><span>{a.data.readingMinutes} {c.min}</span>
+              </span>
+              <h2 class="mt-6 text-heading-lg text-ink">{a.data.title}</h2>
+              <p class="mt-4 flex-1 text-body text-stone-600">{a.data.description}</p>
+              <span class="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-blue-500">{u.cta.readArticle}<Icon name="arrow" size={16} class="transition-transform group-hover:translate-x-0.5" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+  <CTABand lang={lang} title={c.ctaTitle} muted={c.ctaMuted} text={c.ctaText} ctaHref={path('contact', lang)} ctaLabel={u.cta.contact} />
+</BaseLayout>

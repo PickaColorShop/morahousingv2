@@ -1,0 +1,257 @@
+---
+/**
+ * Lead form → Web3Forms (static-friendly, no backend).
+ * Keys: PUBLIC_WEB3FORMS_KEY_B2B and PUBLIC_WEB3FORMS_KEY_RESIDENTS in .env / Vercel env vars.
+ * mode="full": profile selector (owner / agency / resident / other) that swaps fields and destination inbox.
+ * mode="resident": short form for residents and applicants only.
+ */
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { formText } from '@/i18n/ui';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; mode?: 'full' | 'resident'; id?: string }
+const { lang, mode = 'full', id = 'contact-form' } = Astro.props;
+const f = formText[lang];
+const keyB2B = import.meta.env.PUBLIC_WEB3FORMS_KEY_B2B ?? '';
+const keyRes = import.meta.env.PUBLIC_WEB3FORMS_KEY_RESIDENTS ?? '';
+const i18n = { errors: f.errors, sending: f.sending, submit: f.submit, submitResident: f.submitResident, notConfigured: f.notConfigured, subjectB2B: f.subjectB2B, subjectResident: f.subjectResident, profiles: f.profiles };
+const field = 'w-full min-h-12 rounded-sm bg-stone-50 px-3.5 py-3 text-base text-ink ring-1 ring-inset ring-stone-300 placeholder:text-stone-500 transition focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none aria-[invalid=true]:bg-white aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-error';
+const label = 'mb-2 block text-sm font-semibold text-ink';
+const initialProfile = mode === 'resident' ? 'resident' : 'owner';
+---
+<div class="rounded-lg bg-white p-6 ring-1 ring-stone-200 sm:p-8" data-form-wrap>
+  <form id={id} action="https://api.web3forms.com/submit" method="POST" novalidate data-lead-form data-mode={mode} data-key-b2b={keyB2B} data-key-res={keyRes} data-i18n={JSON.stringify(i18n)} data-lang={lang} class="grid gap-6">
+    <input type="hidden" name="access_key" value={mode === 'resident' ? keyRes : keyB2B} />
+    <input type="hidden" name="subject" value="" />
+    <input type="hidden" name="from_name" value="morahousing.com" />
+    <input type="hidden" name="language" value={lang === 'en' ? 'English' : 'Español'} />
+    <input type="hidden" name="profile" value="" />
+    <input type="hidden" name="service_of_interest" value="" />
+    <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+    {mode === 'full' ? (
+      <fieldset>
+        <legend class={label}>{f.profileLabel}</legend>
+        <div class="flex flex-wrap gap-2">
+          {(Object.keys(f.profiles) as (keyof typeof f.profiles)[]).map((k) => (
+            <label class="cursor-pointer">
+              <input type="radio" name="profile_choice" value={k} checked={k === initialProfile} class="peer sr-only" />
+              <span class="inline-flex h-11 items-center rounded-pill bg-white px-4 text-sm font-medium text-ink ring-1 ring-stone-300 ring-inset transition-colors peer-checked:bg-navy-900 peer-checked:text-white peer-checked:ring-navy-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500 hover:ring-ink">{f.profiles[k]}</span>
+            </label>
+          ))}
+        </div>
+        <p data-show-for="resident" hidden class="mt-4 rounded-md bg-blue-50 px-4 py-3 text-body-sm text-blue-700">
+          {f.residentNote} <a class="font-semibold underline underline-offset-2" href={path('residents', lang)}>{f.residentNoteLink}</a> {f.residentNoteEnd}
+        </p>
+      </fieldset>
+    ) : (
+      <input type="hidden" name="profile_choice" value="resident" />
+    )}
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for={`${id}-name`} class={label}>{f.name}</label>
+        <input id={`${id}-name`} name="name" type="text" autocomplete="name" required class={field} aria-describedby={`${id}-name-err`} />
+        <p id={`${id}-name-err`} class="mt-2 hidden items-center gap-1.5 text-caption font-medium text-error" data-error><Icon name="alert" size={15} /><span></span></p>
+      </div>
+      <div>
+        <label for={`${id}-email`} class={label}>{f.email}</label>
+        <input id={`${id}-email`} name="email" type="email" autocomplete="email" required class={field} aria-describedby={`${id}-email-err`} />
+        <p id={`${id}-email-err`} class="mt-2 hidden items-center gap-1.5 text-caption font-medium text-error" data-error><Icon name="alert" size={15} /><span></span></p>
+      </div>
+      <div>
+        <label for={`${id}-phone`} class={label}>{f.phone} <span class="font-normal text-stone-600">{f.optional}</span></label>
+        <input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(787) 000-0000" class={field} aria-describedby={`${id}-phone-err`} />
+        <p id={`${id}-phone-err`} class="mt-2 hidden items-center gap-1.5 text-caption font-medium text-error" data-error><Icon name="alert" size={15} /><span></span></p>
+      </div>
+
+      <fieldset data-show-for="owner agency other" class="contents" disabled={mode === 'resident'} hidden={mode === 'resident'}>
+        <div>
+          <label for={`${id}-company`} class={label}>{f.company} <span class="font-normal text-stone-600">{f.optional}</span></label>
+          <input id={`${id}-company`} name="company" type="text" autocomplete="organization" class={field} />
+        </div>
+      </fieldset>
+
+      <fieldset data-show-for="owner agency" class="contents" disabled={mode === 'resident'} hidden={mode === 'resident'}>
+        <div>
+          <label for={`${id}-ptype`} class={label}>{f.propertyType}</label>
+          <div class="relative">
+            <select id={`${id}-ptype`} name="property_type" class:list={[field, 'appearance-none pr-10']}>
+              <option value="">{f.selectPlaceholder}</option>
+              {f.propertyTypes.map((o) => <option>{o}</option>)}
+            </select>
+            <Icon name="chevron" size={18} class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-stone-600" />
+          </div>
+        </div>
+        <div>
+          <label for={`${id}-units`} class={label}>{f.units} <span class="font-normal text-stone-600">{f.optional}</span></label>
+          <input id={`${id}-units`} name="units" type="text" inputmode="numeric" class={field} />
+        </div>
+        <div>
+          <label for={`${id}-loc`} class={label}>{f.location} <span class="font-normal text-stone-600">{f.optional}</span></label>
+          <input id={`${id}-loc`} name="location" type="text" class={field} />
+        </div>
+      </fieldset>
+
+      <fieldset data-show-for="resident" class="contents" disabled={mode === 'full'} hidden={mode === 'full'}>
+        <div>
+          <label for={`${id}-topic`} class={label}>{f.topic}</label>
+          <div class="relative">
+            <select id={`${id}-topic`} name="topic" class:list={[field, 'appearance-none pr-10']}>
+              {f.topics.map((o) => <option>{o}</option>)}
+            </select>
+            <Icon name="chevron" size={18} class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-stone-600" />
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label for={`${id}-prop`} class={label}>{f.propertyInterest}</label>
+          <input id={`${id}-prop`} name="property_of_interest" type="text" class={field} />
+        </div>
+      </fieldset>
+    </div>
+
+    <div>
+      <label for={`${id}-msg`} class={label} data-msg-label data-b2b={f.message} data-res={f.messageResident}>{mode === 'resident' ? f.messageResident : f.message}</label>
+      <textarea id={`${id}-msg`} name="message" rows="5" required class:list={[field, 'resize-y']} aria-describedby={`${id}-msg-err ${id}-msg-hint`}></textarea>
+      <p id={`${id}-msg-hint`} class="mt-2 text-caption text-stone-600">{f.noProtected}</p>
+      <p id={`${id}-msg-err`} class="mt-2 hidden items-center gap-1.5 text-caption font-medium text-error" data-error><Icon name="alert" size={15} /><span></span></p>
+    </div>
+
+    <div>
+      <label class="flex cursor-pointer items-start gap-3 text-body-sm text-stone-700">
+        <input type="checkbox" name="consent" required value="yes" class="mt-0.5 size-5 shrink-0 accent-navy-900" aria-describedby={`${id}-consent-err`} />
+        <span>{f.consent} <a class="font-semibold text-blue-500 underline underline-offset-2" href={path('privacy', lang)}>{f.consentLink}</a>.</span>
+      </label>
+      <p id={`${id}-consent-err`} class="mt-2 hidden items-center gap-1.5 text-caption font-medium text-error" data-error><Icon name="alert" size={15} /><span></span></p>
+    </div>
+
+    <p data-summary role="alert" class="hidden rounded-md bg-error-bg px-4 py-3 text-body-sm font-medium text-error"></p>
+
+    <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <button type="submit" class="group/btn inline-flex h-[52px] items-center gap-3 rounded-pill bg-gold-500 pr-2 pl-6 text-[0.9375rem] font-semibold text-navy-900 transition-colors hover:bg-gold-300 disabled:cursor-wait disabled:opacity-70">
+        <span data-submit-label>{mode === 'resident' ? f.submitResident : f.submit}</span>
+        <span class="grid size-9 place-items-center rounded-full bg-navy-900 text-gold-200 transition-transform group-hover/btn:translate-x-0.5">
+          <span data-icon-arrow><Icon name="arrow" size={16} /></span>
+          <span data-icon-spin hidden class="block size-4 animate-spin rounded-full border-2 border-current border-r-transparent"></span>
+        </span>
+      </button>
+      <p class="text-caption text-stone-600">{f.response}</p>
+    </div>
+  </form>
+
+  <div data-success hidden tabindex="-1" role="status" class="flex gap-4 rounded-md bg-success-bg p-6 text-success focus:outline-none">
+    <Icon name="check" size={24} class="mt-0.5 shrink-0" />
+    <div><p class="font-display text-heading-sm font-semibold">{f.success.title}</p><p class="mt-1 text-body-sm text-ink">{f.success.body}</p></div>
+  </div>
+  <div data-failure hidden role="alert" class="mt-6 flex gap-4 rounded-md bg-error-bg p-5 text-error">
+    <Icon name="alert" size={22} class="mt-0.5 shrink-0" />
+    <div><p class="font-semibold">{f.failure.title}</p><p class="mt-1 text-body-sm text-ink">{f.failure.body}</p></div>
+  </div>
+</div>
+
+<script>
+  type I18n = { errors: Record<string, string>; sending: string; submit: string; submitResident: string; notConfigured: string; subjectB2B: string; subjectResident: string; profiles: Record<string, string> };
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const PHONE = /^[+()\-.\s\d]{7,20}$/;
+
+  document.querySelectorAll<HTMLFormElement>('form[data-lead-form]').forEach((form) => {
+    const wrap = form.closest('[data-form-wrap]')!;
+    const t: I18n = JSON.parse(form.dataset.i18n!);
+    const success = wrap.querySelector<HTMLElement>('[data-success]')!;
+    const failure = wrap.querySelector<HTMLElement>('[data-failure]')!;
+    const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const msgLabel = form.querySelector<HTMLElement>('[data-msg-label]')!;
+    const interest = new URLSearchParams(location.search).get('interest');
+    if (interest) (form.elements.namedItem('service_of_interest') as HTMLInputElement).value = interest;
+
+    const profile = () => {
+      const checked = form.querySelector<HTMLInputElement>('input[name="profile_choice"]:checked') ?? form.querySelector<HTMLInputElement>('input[name="profile_choice"]');
+      return checked?.value ?? 'owner';
+    };
+    const applyProfile = () => {
+      const p = profile();
+      form.querySelectorAll<HTMLElement>('[data-show-for]').forEach((el) => {
+        const show = el.dataset.showFor!.split(' ').includes(p);
+        el.hidden = !show;
+        if (el instanceof HTMLFieldSetElement) el.disabled = !show;
+      });
+      wrap.querySelectorAll<HTMLElement>('p[data-show-for]').forEach((el) => (el.hidden = !el.dataset.showFor!.split(' ').includes(p)));
+      const resident = p === 'resident';
+      msgLabel.textContent = resident ? msgLabel.dataset.res! : msgLabel.dataset.b2b!;
+      submitLabel.textContent = resident ? t.submitResident : t.submit;
+    };
+    form.querySelectorAll('input[name="profile_choice"]').forEach((r) => r.addEventListener('change', applyProfile));
+    applyProfile();
+
+    const setError = (input: HTMLInputElement | HTMLTextAreaElement, msg: string) => {
+      const errId = input.getAttribute('aria-describedby')?.split(' ').find((id) => id.endsWith('-err'));
+      const err = errId ? document.getElementById(errId) : null;
+      if (msg) { input.setAttribute('aria-invalid', 'true'); if (err) { err.querySelector('span')!.textContent = msg; err.classList.replace('hidden', 'flex'); } }
+      else { input.removeAttribute('aria-invalid'); if (err) err.classList.replace('flex', 'hidden'); }
+    };
+    const validate = (input: HTMLInputElement | HTMLTextAreaElement): boolean => {
+      if (input.closest('fieldset:disabled')) return true;
+      const v = input.type === 'checkbox' ? ((input as HTMLInputElement).checked ? 'y' : '') : input.value.trim();
+      let msg = '';
+      if (input.required && !v) msg = input.type === 'checkbox' ? t.errors.consent : t.errors.required;
+      else if (v && input.type === 'email' && !EMAIL.test(v)) msg = t.errors.email;
+      else if (v && input.type === 'tel' && !PHONE.test(v)) msg = t.errors.phone;
+      setError(input, msg);
+      return !msg;
+    };
+    const checked = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[name="name"], input[name="email"], input[name="phone"], textarea[name="message"], input[name="consent"]'));
+    checked.forEach((el) => {
+      el.addEventListener('blur', () => { if (el.value || el.getAttribute('aria-invalid')) validate(el); });
+      el.addEventListener('input', () => { if (el.getAttribute('aria-invalid')) validate(el); });
+      el.addEventListener('change', () => { if (el.type === 'checkbox') validate(el); });
+    });
+
+    const setLoading = (on: boolean) => {
+      submitBtn.disabled = on;
+      submitBtn.setAttribute('aria-busy', String(on));
+      submitBtn.querySelector<HTMLElement>('[data-icon-arrow]')!.hidden = on;
+      submitBtn.querySelector<HTMLElement>('[data-icon-spin]')!.hidden = !on;
+      submitLabel.textContent = on ? t.sending : profile() === 'resident' ? t.submitResident : t.submit;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      failure.hidden = true;
+      const results = checked.map(validate);
+      if (results.includes(false)) {
+        summary.textContent = t.errors.summary; summary.classList.remove('hidden');
+        checked[results.indexOf(false)].focus();
+        return;
+      }
+      summary.classList.add('hidden');
+
+      const p = profile();
+      const resident = p === 'resident';
+      const key = resident ? form.dataset.keyRes : form.dataset.keyB2b;
+      if (!key) { summary.textContent = t.notConfigured; summary.classList.remove('hidden'); return; }
+      (form.elements.namedItem('access_key') as HTMLInputElement).value = key;
+      (form.elements.namedItem('subject') as HTMLInputElement).value = resident ? t.subjectResident : t.subjectB2B;
+      (form.elements.namedItem('profile') as HTMLInputElement).value = t.profiles[p] ?? p;
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      delete (data as Record<string, unknown>).profile_choice;
+      setLoading(true);
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.message || `HTTP ${res.status}`);
+        form.reset(); form.hidden = true; success.hidden = false; success.focus();
+        (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: 'generate_lead', lead_profile: p });
+      } catch (err) {
+        console.error('[contact-form]', err);
+        failure.hidden = false;
+      } finally {
+        setLoading(false);
+      }
+    });
+  });
+</script>

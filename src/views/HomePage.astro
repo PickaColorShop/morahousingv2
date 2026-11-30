@@ -1,0 +1,287 @@
+---
+import { Picture, Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import FeatureCard from '@/components/FeatureCard.astro';
+import StatRow from '@/components/StatRow.astro';
+import CTABand from '@/components/CTABand.astro';
+import type { Lang } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+import { ui } from '@/i18n/ui';
+import { services, propertyTypes, programs, testimonials, credentials } from '@/data/site';
+import hero from '@/assets/photos/hero-apartments.jpg';
+import photoOps from '@/assets/photos/residential-midrise.jpg';
+import photoComp from '@/assets/photos/residential-blocks.jpg';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const u = ui[lang];
+
+const copy = {
+  en: {
+    title: 'Mora Housing | Affordable Housing Property Management in Puerto Rico',
+    description: 'Full-service property management for affordable, subsidized and commercial properties in Puerto Rico. 25+ years of LIHTC, HUD and Fair Housing compliance expertise.',
+    eyebrow: 'Property management · Puerto Rico',
+    h1: 'Affordable housing,', h1Muted: 'managed with precision.',
+    lead: 'For more than 25 years, Mora Housing has managed conventional, subsidized and commercial properties across Puerto Rico — keeping owners compliant with LIHTC, HUD and Fair Housing requirements.',
+    heroAlt: 'Mid-rise residential apartment building with balconies under a clear sky',
+    floatEyebrow: 'Compliance', floatTitle: 'LIHTC · HUD · Fair Housing', floatText: 'Every property, audit-ready.',
+    stats: [
+      { value: '25', suffix: '+', label: 'Years of experience' },
+      { value: '7', label: 'Integrated service areas' },
+      { value: '6', label: 'National affiliations & certifications' },
+      { value: '[N]', label: 'Units managed', pending: true }, // TODO(client)
+    ],
+    trust: 'Affiliations, certifications and government partners',
+    whyEyebrow: 'Why Mora',
+    whyTitle: 'A management partner that knows', whyMuted: 'every rule behind your property.',
+    whyLead: 'Affordable housing is one of the most regulated asset classes there is. We combine day-to-day operations with the compliance expertise those properties demand.',
+    features: [
+      { icon: 'compliance', title: 'Compliance', muted: 'first', text: 'LIHTC, HUD and Fair Housing requirements built into daily operations — not checked at audit time.' },
+      { icon: 'operations', title: 'Full service,', muted: 'one team', text: 'Operations, accounting, maintenance, contracts and staffing under one accountable partner.', accent: true },
+      { icon: 'pin', title: 'Local', muted: 'expertise', text: 'More than 25 years managing properties across Puerto Rico from our office in San Juan.' },
+    ],
+    servicesEyebrow: 'Services', servicesTitle: 'Complete property management,', servicesMuted: 'from financing to occupancy.',
+    servicesLead: 'Seven integrated services that cover the full life of an affordable housing property.',
+    typesTitle: 'Property types we manage',
+    processEyebrow: 'How we work', processTitle: 'A clear path', processMuted: 'from first call to full operation.',
+    process: [
+      { n: '01', t: 'Assessment', d: 'We review the property, its programs, finances and compliance status, and listen to your objectives.' },
+      { n: '02', t: 'Management plan', d: 'You receive a proposal with scope, staffing, budget and a transition timeline tailored to the property.' },
+      { n: '03', t: 'Transition & operations', d: 'We take over operations, records and staff onboarding with minimal disruption to residents.' },
+      { n: '04', t: 'Compliance & reporting', d: 'Ongoing compliance monitoring and regular reporting keep owners, partners and agencies informed.' },
+    ],
+    programsEyebrow: 'Programs', programsTitle: 'Experience across', programsMuted: 'the programs that matter.',
+    testimonialsEyebrow: 'Clients',
+    testimonialsTitle: 'What owners and agencies say',
+    residentsEyebrow: 'Residents & applicants', residentsTitle: 'Looking for a home or living in a property we manage?',
+    residentsText: 'Learn how affordable housing applications work, what documents are usually requested and how to reach us.',
+    residentsCta: 'Visit the Residents page',
+    ctaTitle: 'Own or develop affordable housing', ctaMuted: 'in Puerto Rico?',
+    ctaText: 'Tell us about your property. We’ll review your needs and prepare a management proposal.',
+  },
+  es: {
+    title: 'Mora Housing | Administración de Vivienda Asequible en Puerto Rico',
+    description: 'Administración de propiedades de servicio completo para vivienda asequible, subsidiada y comercial en Puerto Rico. Más de 25 años de experiencia en cumplimiento LIHTC, HUD y Vivienda Justa.',
+    eyebrow: 'Administración de propiedades · Puerto Rico',
+    h1: 'Vivienda asequible,', h1Muted: 'administrada con precisión.',
+    lead: 'Por más de 25 años, Mora Housing ha administrado propiedades convencionales, subsidiadas y comerciales en todo Puerto Rico, manteniendo a sus dueños en cumplimiento con LIHTC, HUD y las leyes de Vivienda Justa.',
+    heroAlt: 'Edificio residencial de varios pisos con balcones bajo un cielo despejado',
+    floatEyebrow: 'Cumplimiento', floatTitle: 'LIHTC · HUD · Vivienda Justa', floatText: 'Cada propiedad, lista para auditoría.',
+    stats: [
+      { value: '25', suffix: '+', label: 'Años de experiencia' },
+      { value: '7', label: 'Áreas de servicio integradas' },
+      { value: '6', label: 'Afiliaciones y certificaciones nacionales' },
+      { value: '[N]', label: 'Unidades administradas', pending: true }, // TODO(client)
+    ],
+    trust: 'Afiliaciones, certificaciones y socios de gobierno',
+    whyEyebrow: 'Por qué Mora',
+    whyTitle: 'Un administrador que conoce', whyMuted: 'cada regla detrás de tu propiedad.',
+    whyLead: 'La vivienda asequible es uno de los activos más reglamentados que existen. Combinamos la operación diaria con el dominio del cumplimiento que estas propiedades exigen.',
+    features: [
+      { icon: 'compliance', title: 'El cumplimiento', muted: 'primero', text: 'Los requisitos de LIHTC, HUD y Vivienda Justa integrados en la operación diaria, no revisados a última hora antes de una auditoría.' },
+      { icon: 'operations', title: 'Servicio completo,', muted: 'un solo equipo', text: 'Operaciones, contabilidad, mantenimiento, contratos y personal con un solo socio responsable.', accent: true },
+      { icon: 'pin', title: 'Experiencia', muted: 'local', text: 'Más de 25 años administrando propiedades en todo Puerto Rico desde nuestra oficina en San Juan.' },
+    ],
+    servicesEyebrow: 'Servicios', servicesTitle: 'Administración completa,', servicesMuted: 'del financiamiento a la ocupación.',
+    servicesLead: 'Siete servicios integrados que cubren toda la vida de una propiedad de vivienda asequible.',
+    typesTitle: 'Tipos de propiedades que administramos',
+    processEyebrow: 'Cómo trabajamos', processTitle: 'Un camino claro', processMuted: 'de la primera llamada a la operación.',
+    process: [
+      { n: '01', t: 'Evaluación', d: 'Revisamos la propiedad, sus programas, finanzas y estado de cumplimiento, y escuchamos tus objetivos.' },
+      { n: '02', t: 'Plan de administración', d: 'Recibes una propuesta con alcance, personal, presupuesto y un calendario de transición a la medida.' },
+      { n: '03', t: 'Transición y operación', d: 'Asumimos la operación, los récords y la integración del personal con el menor impacto posible para los residentes.' },
+      { n: '04', t: 'Cumplimiento e informes', d: 'El monitoreo continuo y los informes periódicos mantienen informados a dueños, socios y agencias.' },
+    ],
+    programsEyebrow: 'Programas', programsTitle: 'Experiencia en', programsMuted: 'los programas que importan.',
+    testimonialsEyebrow: 'Clientes',
+    testimonialsTitle: 'Lo que dicen dueños y agencias',
+    residentsEyebrow: 'Residentes y solicitantes', residentsTitle: '¿Buscas vivienda o vives en una propiedad que administramos?',
+    residentsText: 'Conoce cómo funcionan las solicitudes de vivienda asequible, qué documentos suelen pedirse y cómo comunicarte con nosotros.',
+    residentsCta: 'Ir a la página de Residentes',
+    ctaTitle: '¿Tienes o desarrollas vivienda asequible', ctaMuted: 'en Puerto Rico?',
+    ctaText: 'Cuéntanos sobre tu propiedad. Evaluamos tus necesidades y preparamos una propuesta de administración.',
+  },
+}[lang];
+
+const featured = [
+  { s: services.find((s) => s.id === 'operations')!, img: photoOps, alt: lang === 'en' ? 'White mid-rise residential building with balconies surrounded by trees' : 'Edificio residencial blanco de varios pisos con balcones rodeado de árboles' },
+  { s: services.find((s) => s.id === 'compliance')!, img: photoComp, alt: lang === 'en' ? 'Residential apartment buildings against a blue sky' : 'Edificios de apartamentos residenciales contra un cielo azul' },
+];
+const compact = services.filter((s) => !['operations', 'compliance'].includes(s.id));
+const servicesUrl = path('services', lang);
+---
+<BaseLayout lang={lang} routeKey="home" title={copy.title} description={copy.description}>
+  <!-- HERO -->
+  <section class="px-3 pt-3 sm:px-4 sm:pt-4" aria-labelledby="hero-title">
+    <div class="relative isolate overflow-hidden rounded-xl bg-navy-900 text-white">
+      <Picture src={hero} alt={copy.heroAlt} formats={['avif', 'webp']} widths={[640, 960, 1280, 1600, 2000, 2400]} sizes="100vw"
+        loading="eager" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover" />
+      <div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(23,34,56,.45)_0%,rgba(23,34,56,.45)_35%,rgba(23,34,56,.94)_100%)] lg:bg-[linear-gradient(100deg,rgba(23,34,56,.94)_0%,rgba(23,34,56,.82)_42%,rgba(23,34,56,.35)_75%,rgba(23,34,56,.25)_100%)]"></div>
+      <div class="container-site flex min-h-[88svh] flex-col justify-end pt-36 pb-10 sm:pb-14 lg:min-h-[760px] lg:pb-16">
+        <div class="grid items-end gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-8">
+            <p class="eyebrow eyebrow-inverse">{copy.eyebrow}</p>
+            <h1 id="hero-title" class="mt-5 text-display-xl text-white">{copy.h1} <span class="text-blue-200">{copy.h1Muted}</span></h1>
+            <p class="mt-6 max-w-2xl text-lead text-stone-200">{copy.lead}</p>
+            <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button href={path('contact', lang)}>{u.cta.proposalLong}</Button>
+              <Button href={servicesUrl} variant="ghost-inverse" arrow={false}>{u.cta.services}</Button>
+            </div>
+          </div>
+          <a href={`${servicesUrl}#${services[5].anchor[lang]}`} class="group relative hidden max-w-sm rounded-lg bg-white p-5 text-ink shadow-md transition-shadow hover:shadow-lg lg:col-span-4 lg:ml-auto lg:block lg:w-80">
+            <p class="eyebrow">{copy.floatEyebrow}</p>
+            <p class="mt-2 font-display text-[1.2rem] font-semibold">{copy.floatTitle}</p>
+            <span class="mt-4 flex items-center justify-between">
+              <span class="text-sm text-stone-600">{copy.floatText}</span>
+              <span class="grid size-10 place-items-center rounded-full bg-gold-500 text-navy-900 transition-transform group-hover:translate-x-0.5"><Icon name="arrow" size={18} /></span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="container-site pt-12 pb-4 sm:pt-16" aria-label={lang === 'en' ? 'Key facts' : 'Datos clave'}>
+    <StatRow items={copy.stats} />
+  </section>
+
+  <!-- TRUST BAR -->
+  <section class="container-site py-12 sm:py-16" aria-labelledby="trust-title">
+    <div class="rounded-lg bg-white px-6 py-8 ring-1 ring-stone-200 sm:px-10">
+      <h2 id="trust-title" class="text-center text-caption font-semibold tracking-[0.12em] text-stone-600 uppercase">{copy.trust}</h2>
+      <ul class="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
+        {credentials.map((c) => (
+          <li class="font-display text-lg font-semibold tracking-[0.04em] text-stone-600 transition-colors hover:text-navy-900" title={c.name[lang]}>
+            <a href={`${path('certifications', lang)}#${c.id}`} class="block px-1">{c.abbr}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- VALUE PROPOSITION -->
+  <section class="container-site section-y pt-8!" aria-labelledby="why-title">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5 lg:sticky lg:top-32 lg:self-start">
+        <SectionHeading id="why-title" eyebrow={copy.whyEyebrow} title={copy.whyTitle} muted={copy.whyMuted} lead={copy.whyLead} />
+        <div class="mt-8"><Button href={path('about', lang)} variant="link">{lang === 'en' ? 'About Mora Housing' : 'Conoce a Mora Housing'}</Button></div>
+      </div>
+      <div class="grid gap-4 lg:col-span-7">
+        {copy.features.map((f, i) => (
+          <FeatureCard icon={f.icon as any} title={f.title} muted={f.muted} text={f.text} accent={!!f.accent} class={i === 1 ? 'lg:ml-12' : ''} style={`--reveal-i:${i}`} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES BENTO -->
+  <section class="bg-white section-y" aria-labelledby="services-title">
+    <div class="container-site">
+      <SectionHeading id="services-title" align="split" eyebrow={copy.servicesEyebrow} title={copy.servicesTitle} muted={copy.servicesMuted} lead={copy.servicesLead} />
+      <div class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-12">
+        {featured.map(({ s, img, alt }) => (
+          <a href={`${servicesUrl}#${s.anchor[lang]}`} class="group relative isolate block aspect-[4/5] overflow-hidden rounded-lg bg-navy-900 text-white sm:aspect-[4/3] md:aspect-[4/5] lg:col-span-4 lg:row-span-2" data-reveal>
+            <Image src={img} alt={alt} widths={[480, 720, 960]} sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw" class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-700 ease-brand group-hover:scale-[1.03]" />
+            <div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(23,34,56,0)_35%,rgba(23,34,56,.92)_100%)]"></div>
+            <div class="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold tracking-[0.16em] text-gold-200">{s.number}</p>
+                <h3 class="mt-2 text-heading-lg">{s.title[lang]}</h3>
+                <p class="mt-2 max-w-xs text-body-sm text-stone-200">{s.short[lang]}</p>
+              </div>
+              <span class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-navy-900 transition-transform group-hover:translate-x-0.5"><Icon name="arrow" size={18} /></span>
+            </div>
+          </a>
+        ))}
+        {compact.map((s, i) => (
+          <a href={`${servicesUrl}#${s.anchor[lang]}`} class:list={['group relative grid content-start gap-4 rounded-lg bg-bone p-6 pb-16 ring-1 ring-stone-200 transition-shadow hover:shadow-md', 'lg:col-span-4', i === 4 && 'md:col-span-2 lg:col-span-4']} data-reveal style={`--reveal-i:${i % 3}`}>
+            <span class="flex items-center justify-between">
+              <span class="grid size-12 place-items-center rounded-full bg-blue-100 text-blue-600"><Icon name={s.icon} size={22} /></span>
+              <span class="text-xs font-semibold tracking-[0.16em] text-stone-600">{s.number}</span>
+            </span>
+            <span>
+              <h3 class="font-display text-heading-sm font-semibold text-ink">{s.title[lang]}</h3>
+              <p class="mt-2 text-body-sm text-stone-600">{s.short[lang]}</p>
+            </span>
+            <span class="absolute right-5 bottom-5 grid h-8 w-14 place-items-center rounded-pill text-ink ring-1 ring-stone-300 ring-inset transition-colors group-hover:bg-white"><Icon name="arrow" size={16} /></span>
+          </a>
+        ))}
+      </div>
+      <div class="mt-12 flex flex-col gap-5 border-t border-stone-200 pt-8 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h3 class="text-caption font-semibold tracking-[0.12em] text-stone-600 uppercase">{copy.typesTitle}</h3>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {propertyTypes[lang].map((p) => <li class="rounded-pill bg-stone-50 px-4 py-2 text-sm font-medium text-ink ring-1 ring-stone-200">{p}</li>)}
+          </ul>
+        </div>
+        <Button href={servicesUrl} variant="secondary" arrow={false}>{u.cta.allServices}</Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS (TODO(client): validate onboarding steps) -->
+  <section class="container-site section-y" aria-labelledby="process-title">
+    <SectionHeading id="process-title" eyebrow={copy.processEyebrow} title={copy.processTitle} muted={copy.processMuted} />
+    <ol class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {copy.process.map((p, i) => (
+        <li class="relative rounded-lg bg-white p-7 ring-1 ring-stone-200" data-reveal style={`--reveal-i:${i}`}>
+          <span class="font-display text-[2.5rem] leading-none font-medium tracking-[-0.03em] text-gold-600">{p.n}</span>
+          <h3 class="mt-6 font-display text-heading-sm font-semibold text-ink">{p.t}</h3>
+          <p class="mt-3 text-body-sm text-stone-600">{p.d}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- PROGRAMS / TESTIMONIALS -->
+  <section class="px-3 sm:px-4" aria-labelledby="programs-title">
+    <div class="rounded-xl bg-navy-900 py-20 text-white sm:py-24">
+      <div class="container-site grid gap-12 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-5">
+          <SectionHeading id="programs-title" inverse eyebrow={copy.programsEyebrow} title={copy.programsTitle} muted={copy.programsMuted} />
+          <div class="mt-8"><Button href={path('certifications', lang)} variant="ghost-inverse">{u.nav.certifications}</Button></div>
+        </div>
+        <ul class="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+          {programs[lang].map((p, i) => (
+            <li class="rounded-lg bg-white/[0.06] p-6 ring-1 ring-white/10" data-reveal style={`--reveal-i:${i}`}>
+              <p class="font-display text-heading-md font-medium text-gold-200">{p.name}</p>
+              <p class="mt-2 text-body-sm text-stone-300">{p.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {testimonials.length >= 2 && (
+    <section class="container-site section-y" aria-labelledby="t-title">
+      <SectionHeading id="t-title" eyebrow={copy.testimonialsEyebrow} title={copy.testimonialsTitle} />
+      <div class="mt-12 grid gap-4 md:grid-cols-2">
+        {testimonials.map((tm) => (
+          <figure class="rounded-lg bg-white p-8 ring-1 ring-stone-200">
+            <blockquote class="font-display text-[1.375rem] leading-snug text-ink">“{tm.quote[lang]}”</blockquote>
+            <figcaption class="mt-6 text-body-sm text-stone-600"><b class="block text-ink">{tm.name}</b>{tm.role[lang]}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- RESIDENTS STRIP -->
+  <section class="container-site section-y" aria-labelledby="res-title">
+    <div class="grid gap-8 rounded-xl bg-stone-50 p-8 ring-1 ring-stone-200 sm:p-12 lg:grid-cols-12 lg:items-center" data-reveal>
+      <div class="lg:col-span-8">
+        <p class="eyebrow">{copy.residentsEyebrow}</p>
+        <h2 id="res-title" class="mt-4 text-heading-lg text-ink">{copy.residentsTitle}</h2>
+        <p class="mt-4 max-w-2xl text-body text-stone-600">{copy.residentsText}</p>
+      </div>
+      <div class="lg:col-span-4 lg:text-right"><Button href={path('residents', lang)} variant="dark">{copy.residentsCta}</Button></div>
+    </div>
+  </section>
+
+  <CTABand lang={lang} title={copy.ctaTitle} muted={copy.ctaMuted} text={copy.ctaText} />
+</BaseLayout>

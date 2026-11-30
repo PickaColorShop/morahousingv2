@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import type { Lang, RouteKey } from '@/i18n/routes';
+import { path } from '@/i18n/routes';
+interface Props { lang: Lang; routeKey: RouteKey; title: string; description: string; eyebrow: string; h1: string; h1Muted?: string; lead?: string; updated: string; crumbName: string }
+const { lang, routeKey, title, description, eyebrow, h1, h1Muted, lead, updated, crumbName } = Astro.props;
+const crumbs = [{ name: crumbName, href: path(routeKey, lang) }];
+---
+<BaseLayout lang={lang} routeKey={routeKey} title={title} description={description} breadcrumbs={crumbs}>
+  <PageHero lang={lang} eyebrow={eyebrow} title={h1} muted={h1Muted} lead={lead} crumbs={crumbs} tone="light">
+    <p class="mt-8 text-caption text-stone-600">{updated}</p>
+  </PageHero>
+  <div class="container-site section-y pt-10!">
+    <div class="prose-mora text-body"><slot /></div>
+  </div>
+</BaseLayout>
